@@ -7,16 +7,14 @@
 package main
 
 import (
-	"github.com/go-kratos/kratos/v2"
-	"github.com/go-kratos/kratos/v2/log"
 	"kratos-probe-controller/internal/biz"
 	"kratos-probe-controller/internal/conf"
 	"kratos-probe-controller/internal/data"
 	"kratos-probe-controller/internal/server"
-	"kratos-probe-controller/internal/service"
-)
 
-import (
+	"github.com/go-kratos/kratos/v2"
+	"github.com/go-kratos/kratos/v2/log"
+
 	_ "go.uber.org/automaxprocs"
 )
 
@@ -28,15 +26,13 @@ func wireApp(confServer *conf.Server, confData *conf.Data, logger log.Logger) (*
 	if err != nil {
 		return nil, nil, err
 	}
-	greeterRepo := data.NewGreeterRepo(dataData, logger)
-	greeterUsecase := biz.NewGreeterUsecase(greeterRepo)
-	greeterService := service.NewGreeterService(greeterUsecase)
-	grpcServer := server.NewGRPCServer(confServer, greeterService, logger)
-	httpServer := server.NewHTTPServer(confServer, greeterService, logger)
 	taskRepo := data.NewTaskRepo(dataData, logger)
 	alertRepo := data.NewAlertRepo(dataData, logger)
+	agentRepo := data.NewAgentRepo(dataData, logger)
 	alertUsecase := biz.NewAlertUsecase(alertRepo, logger)
-	taskUsecase := biz.NewTaskUsecase(taskRepo, alertUsecase, logger)
+	taskUsecase := biz.NewTaskUsecase(taskRepo, agentRepo, alertUsecase, logger)
+	grpcServer := server.NewGRPCServer(confServer, logger)
+	httpServer := server.NewHTTPServer(confServer, logger)
 	schedulerServer := server.NewSchedulerServer(taskUsecase, logger)
 	app := newApp(logger, grpcServer, httpServer, schedulerServer)
 	return app, func() {

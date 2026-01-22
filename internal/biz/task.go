@@ -35,30 +35,37 @@ type TaskRepo interface {
 	SaveProbeResult(ctx context.Context, result *ProbeResult) error
 }
 
-type TaskUsecase struct {
-	repo    TaskRepo
-	alertUc *AlertUsecase
-	log     *log.Helper
+type AgentRepo interface {
+	DoProbe(ctx context.Context, task *Task) (*ProbeResult, error)
 }
 
-func NewTaskUsecase(repo TaskRepo, alertUc *AlertUsecase, logger log.Logger) *TaskUsecase {
-	return &TaskUsecase{repo: repo, alertUc: alertUc, log: log.NewHelper(logger)}
+type TaskUsecase struct {
+	repo      TaskRepo
+	agentRepo AgentRepo
+	alertUc   *AlertUsecase
+	log       *log.Helper
+}
+
+func NewTaskUsecase(repo TaskRepo, agentRepo AgentRepo, alertUc *AlertUsecase, logger log.Logger) *TaskUsecase {
+	return &TaskUsecase{repo: repo, agentRepo: agentRepo, alertUc: alertUc, log: log.NewHelper(logger)}
 }
 
 func (uc *TaskUsecase) ExecuteProbe(ctx context.Context, task *Task) {
 	uc.log.Infof("Executing probe for task: %s (%s)", task.Name, task.Url)
-	// TODO: Call Agent gRPC client
-	// For now, we just simulate a result
 
-	// Simulated result for testing
-	result := &ProbeResult{
-		TaskId:     task.ID,
-		StatusCode: 200,
-		LatencyMs:  150,
-		SslDays:    30,
+	result, err := uc.agentRepo.DoProbe(ctx, task)
+	if err != nil {
+		uc.log.Errorf("Probe failed: %v", err)
+		result = &ProbeResult{
+			TaskId:     task.ID,
+			StatusCode: 0,
+			LatencyMs:  0,
+			ErrorMsg:   err.Error(),
+			CreatedAt:  time.Now(),
+		}
 	}
 
-	// uc.repo.SaveProbeResult(ctx, result)
+	uc.repo.SaveProbeResult(ctx, result)
 	uc.alertUc.CheckAndAlert(ctx, task, result)
 }
 
