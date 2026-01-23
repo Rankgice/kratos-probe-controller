@@ -2,7 +2,8 @@ package server
 
 import (
 	"context"
-	"kratos-probe-controller/internal/biz"
+
+	"kratos-probe-controller/internal/biz/task"
 
 	"github.com/go-kratos/kratos/v2/log"
 )
@@ -10,13 +11,13 @@ import (
 // SchedulerServer is a background worker that runs the scheduler.
 // It implements the transport.Server interface (Start/Stop).
 type SchedulerServer struct {
-	taskUc *biz.TaskUsecase
+	taskUc *task.TaskUsecase
 	log    *log.Helper
 	ctx    context.Context
 	cancel context.CancelFunc
 }
 
-func NewSchedulerServer(taskUc *biz.TaskUsecase, logger log.Logger) *SchedulerServer {
+func NewSchedulerServer(taskUc *task.TaskUsecase, logger log.Logger) *SchedulerServer {
 	ctx, cancel := context.WithCancel(context.Background())
 	return &SchedulerServer{
 		taskUc: taskUc,

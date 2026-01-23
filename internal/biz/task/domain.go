@@ -1,77 +1,41 @@
-// Package biz 领域层 - Task 业务（Entity + Repo接口 + UseCase）
-package biz
+// Package task 任务领域 - Domain (UseCase)
+package task
 
 import (
 	"context"
 	"time"
 
+	"kratos-probe-controller/internal/biz/alert"
+	"kratos-probe-controller/internal/biz/probe_history"
+
 	"github.com/go-kratos/kratos/v2/log"
 )
 
-// ==================== Entity ====================
-
-// Task 探测任务领域实体
-type Task struct {
-	ID           int64
-	Name         string
-	Url          string
-	Method       string
-	Headers      map[string]string
-	Body         string
-	KeywordCheck string
-	CronSpec     string
-	TimeoutSec   int
-	Status       int // 1: Enabled, 0: Disabled
-}
-
-// ProbeResult 探测结果领域实体
-type ProbeResult struct {
-	TaskId       int64
-	StatusCode   int32
-	LatencyMs    int64
-	ErrorMsg     string
-	TraceDetails string // JSON string
-	SslDays      int32
-	CreatedAt    time.Time
-}
-
-// ==================== Repo Interface ====================
-
-// TaskRepo 任务仓储接口
-type TaskRepo interface {
-	CreateTask(ctx context.Context, task *Task) (int64, error)
-	DeleteTask(ctx context.Context, id int64) error
-	ListActiveTasks(ctx context.Context) ([]*Task, error)
-	ListAllTasks(ctx context.Context) ([]*Task, error)
-}
-
-// ProbeHistoryRepo 探测历史仓储接口
-type ProbeHistoryRepo interface {
-	SaveProbeResult(ctx context.Context, result *ProbeResult) error
-	GetProbeHistory(ctx context.Context, taskId int64) ([]*ProbeResult, error)
-}
-
 // AgentClient Agent 远程调用接口
 type AgentClient interface {
-	DoProbe(ctx context.Context, task *Task) (*ProbeResult, error)
+	DoProbe(ctx context.Context, task *Task) (*probe_history.ProbeResult, error)
 }
-
-// ==================== UseCase ====================
 
 // TaskUsecase 任务领域业务逻辑
 type TaskUsecase struct {
 	taskRepo    TaskRepo
-	historyRepo ProbeHistoryRepo
+	historyUc   *probe_history.ProbeHistoryUsecase
 	agentClient AgentClient
-	alertUc     *AlertUsecase
+	alertUc     *alert.AlertUsecase
 	log         *log.Helper
 }
 
 // NewTaskUsecase 创建任务 UseCase
-func NewTaskUsecase(taskRepo TaskRepo, historyRepo ProbeHistoryRepo, agentClient AgentClient, alertUc *AlertUsecase, logger log.Logger) *TaskUsecase {
+func NewTaskUsecase(
+	taskRepo TaskRepo,
+	historyUc *probe_history.ProbeHistoryUsecase,
+	agentClient AgentClient,
+	alertUc *alert.AlertUsecase,
+	logger log.Logger,
+) *TaskUsecase {
 	return &TaskUsecase{
 		taskRepo:    taskRepo,
-		historyRepo: historyRepo,
+		historyUc:   historyUc,
 		agentClient: agentClient,
 		alertUc:     alertUc,
 		log:         log.NewHelper(logger),
@@ -94,8 +58,8 @@ func (uc *TaskUsecase) ListTasks(ctx context.Context) ([]*Task, error) {
 }
 
 // GetProbeHistory 获取探测历史
-func (uc *TaskUsecase) GetProbeHistory(ctx context.Context, taskId int64) ([]*ProbeResult, error) {
-	return uc.historyRepo.GetProbeHistory(ctx, taskId)
+func (uc *TaskUsecase) GetProbeHistory(ctx context.Context, taskId int64) ([]*probe_history.ProbeResult, error) {
+	return uc.historyUc.GetHistory(ctx, taskId)
 }
 
 // ExecuteProbe 执行探测
@@ -105,7 +69,7 @@ func (uc *TaskUsecase) ExecuteProbe(ctx context.Context, task *Task) {
 	result, err := uc.agentClient.DoProbe(ctx, task)
 	if err != nil {
 		uc.log.Errorf("Probe failed: %v", err)
-		result = &ProbeResult{
+		result = &probe_history.ProbeResult{
 			TaskId:     task.ID,
 			StatusCode: 0,
 			LatencyMs:  0,
@@ -114,8 +78,8 @@ func (uc *TaskUsecase) ExecuteProbe(ctx context.Context, task *Task) {
 		}
 	}
 
-	uc.historyRepo.SaveProbeResult(ctx, result)
-	uc.alertUc.CheckAndAlert(ctx, task, result)
+	uc.historyUc.SaveResult(ctx, result)
+	uc.alertUc.CheckAndAlert(ctx, task.ID, task.Name, result)
 }
 
 // StartScheduler 启动调度器

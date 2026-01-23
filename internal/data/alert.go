@@ -4,7 +4,7 @@ package data
 import (
 	"context"
 
-	"kratos-probe-controller/internal/biz"
+	"kratos-probe-controller/internal/biz/alert"
 
 	"github.com/go-kratos/kratos/v2/log"
 )
@@ -28,8 +28,8 @@ func (AlertRuleModel) TableName() string {
 
 // ==================== Converter ====================
 
-func alertRuleModelToEntity(m *AlertRuleModel) *biz.AlertRule {
-	return &biz.AlertRule{
+func alertRuleModelToEntity(m *AlertRuleModel) *alert.AlertRule {
+	return &alert.AlertRule{
 		ID:            m.ID,
 		TaskId:        m.TaskId,
 		ConditionType: m.ConditionType,
@@ -40,8 +40,8 @@ func alertRuleModelToEntity(m *AlertRuleModel) *biz.AlertRule {
 	}
 }
 
-func alertRuleModelsToEntities(models []AlertRuleModel) []*biz.AlertRule {
-	rules := make([]*biz.AlertRule, 0, len(models))
+func alertRuleModelsToEntities(models []AlertRuleModel) []*alert.AlertRule {
+	rules := make([]*alert.AlertRule, 0, len(models))
 	for _, m := range models {
 		rules = append(rules, alertRuleModelToEntity(&m))
 	}
@@ -56,14 +56,14 @@ type alertRepo struct {
 }
 
 // NewAlertRepo 创建告警仓储
-func NewAlertRepo(data *Data, logger log.Logger) biz.AlertRepo {
+func NewAlertRepo(data *Data, logger log.Logger) alert.AlertRepo {
 	return &alertRepo{
 		data: data,
 		log:  log.NewHelper(logger),
 	}
 }
 
-func (r *alertRepo) ListRulesByTaskID(ctx context.Context, taskID int64) ([]*biz.AlertRule, error) {
+func (r *alertRepo) ListRulesByTaskID(ctx context.Context, taskID int64) ([]*alert.AlertRule, error) {
 	var models []AlertRuleModel
 	if err := r.data.db.WithContext(ctx).Where("task_id = ?", taskID).Find(&models).Error; err != nil {
 		return nil, err

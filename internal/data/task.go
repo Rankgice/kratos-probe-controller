@@ -6,7 +6,7 @@ import (
 	"encoding/json"
 	"time"
 
-	"kratos-probe-controller/internal/biz"
+	"kratos-probe-controller/internal/biz/task"
 
 	"github.com/go-kratos/kratos/v2/log"
 )
@@ -36,12 +36,12 @@ func (TaskModel) TableName() string {
 
 // ==================== Converter ====================
 
-func taskModelToEntity(m *TaskModel) *biz.Task {
+func taskModelToEntity(m *TaskModel) *task.Task {
 	var headers map[string]string
 	if m.Headers != "" {
 		_ = json.Unmarshal([]byte(m.Headers), &headers)
 	}
-	return &biz.Task{
+	return &task.Task{
 		ID:           m.ID,
 		Name:         m.Name,
 		Url:          m.Url,
@@ -55,15 +55,15 @@ func taskModelToEntity(m *TaskModel) *biz.Task {
 	}
 }
 
-func taskModelsToEntities(models []TaskModel) []*biz.Task {
-	tasks := make([]*biz.Task, 0, len(models))
+func taskModelsToEntities(models []TaskModel) []*task.Task {
+	tasks := make([]*task.Task, 0, len(models))
 	for _, m := range models {
 		tasks = append(tasks, taskModelToEntity(&m))
 	}
 	return tasks
 }
 
-func taskEntityToModel(e *biz.Task) *TaskModel {
+func taskEntityToModel(e *task.Task) *TaskModel {
 	headers, _ := json.Marshal(e.Headers)
 	return &TaskModel{
 		ID:           e.ID,
@@ -87,15 +87,15 @@ type taskRepo struct {
 }
 
 // NewTaskRepo 创建任务仓储
-func NewTaskRepo(data *Data, logger log.Logger) biz.TaskRepo {
+func NewTaskRepo(data *Data, logger log.Logger) task.TaskRepo {
 	return &taskRepo{
 		data: data,
 		log:  log.NewHelper(logger),
 	}
 }
 
-func (r *taskRepo) CreateTask(ctx context.Context, task *biz.Task) (int64, error) {
-	model := taskEntityToModel(task)
+func (r *taskRepo) CreateTask(ctx context.Context, t *task.Task) (int64, error) {
+	model := taskEntityToModel(t)
 	model.Status = 1
 	if err := r.data.db.WithContext(ctx).Create(model).Error; err != nil {
 		return 0, err
@@ -107,7 +107,7 @@ func (r *taskRepo) DeleteTask(ctx context.Context, id int64) error {
 	return r.data.db.WithContext(ctx).Delete(&TaskModel{}, id).Error
 }
 
-func (r *taskRepo) ListAllTasks(ctx context.Context) ([]*biz.Task, error) {
+func (r *taskRepo) ListAllTasks(ctx context.Context) ([]*task.Task, error) {
 	var models []TaskModel
 	if err := r.data.db.WithContext(ctx).Find(&models).Error; err != nil {
 		return nil, err
@@ -115,7 +115,7 @@ func (r *taskRepo) ListAllTasks(ctx context.Context) ([]*biz.Task, error) {
 	return taskModelsToEntities(models), nil
 }
 
-func (r *taskRepo) ListActiveTasks(ctx context.Context) ([]*biz.Task, error) {
+func (r *taskRepo) ListActiveTasks(ctx context.Context) ([]*task.Task, error) {
 	var models []TaskModel
 	if err := r.data.db.WithContext(ctx).Where("status = ?", 1).Find(&models).Error; err != nil {
 		return nil, err

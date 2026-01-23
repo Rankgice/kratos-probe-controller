@@ -1,10 +1,11 @@
+// Package service 业务编排层
 package service
 
 import (
 	"context"
 
 	pb "kratos-probe-controller/api/manager/v1"
-	"kratos-probe-controller/internal/biz"
+	"kratos-probe-controller/internal/biz/task"
 
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
@@ -12,15 +13,15 @@ import (
 type ManagerService struct {
 	pb.UnimplementedManagerServiceServer
 
-	taskUc *biz.TaskUsecase
+	taskUc *task.TaskUsecase
 }
 
-func NewManagerService(taskUc *biz.TaskUsecase) *ManagerService {
+func NewManagerService(taskUc *task.TaskUsecase) *ManagerService {
 	return &ManagerService{taskUc: taskUc}
 }
 
 func (s *ManagerService) CreateTask(ctx context.Context, req *pb.CreateTaskRequest) (*pb.CreateTaskReply, error) {
-	task := &biz.Task{
+	t := &task.Task{
 		Name:         req.Name,
 		Url:          req.Url,
 		Method:       req.Method,
@@ -28,7 +29,7 @@ func (s *ManagerService) CreateTask(ctx context.Context, req *pb.CreateTaskReque
 		KeywordCheck: req.KeywordCheck,
 		TimeoutSec:   int(req.TimeoutSec),
 	}
-	id, err := s.taskUc.CreateTask(ctx, task)
+	id, err := s.taskUc.CreateTask(ctx, t)
 	if err != nil {
 		return nil, err
 	}
@@ -73,7 +74,7 @@ func (s *ManagerService) GetProbeHistory(ctx context.Context, req *pb.GetProbeHi
 	list := make([]*pb.GetProbeHistoryReply_Record, 0, len(results))
 	for _, r := range results {
 		list = append(list, &pb.GetProbeHistoryReply_Record{
-			Id:         0, // History ID not exposed in biz model yet, can add if needed
+			Id:         0,
 			StatusCode: r.StatusCode,
 			LatencyMs:  r.LatencyMs,
 			ErrorMsg:   r.ErrorMsg,

@@ -7,7 +7,8 @@ import (
 	"time"
 
 	pb "kratos-probe-controller/api/probe/v1"
-	"kratos-probe-controller/internal/biz"
+	"kratos-probe-controller/internal/biz/probe_history"
+	"kratos-probe-controller/internal/biz/task"
 	"kratos-probe-controller/internal/data/registry"
 
 	"github.com/go-kratos/kratos/v2/log"
@@ -22,23 +23,23 @@ type agentRepo struct {
 }
 
 // NewAgentRepo 创建 Agent 仓储
-func NewAgentRepo(agentClient *registry.AgentClient, logger log.Logger) biz.AgentClient {
+func NewAgentRepo(agentClient *registry.AgentClient, logger log.Logger) task.AgentClient {
 	return &agentRepo{
 		agentClient: agentClient,
 		log:         log.NewHelper(logger),
 	}
 }
 
-func (r *agentRepo) DoProbe(ctx context.Context, task *biz.Task) (*biz.ProbeResult, error) {
+func (r *agentRepo) DoProbe(ctx context.Context, t *task.Task) (*probe_history.ProbeResult, error) {
 	// 使用 微服务.业务.方法 的方式调用
 	reply, err := r.agentClient.Probe.DoProbe(ctx, &pb.DoProbeRequest{
-		TaskId:         task.ID,
-		Url:            task.Url,
-		Method:         task.Method,
-		Headers:        task.Headers,
-		Body:           task.Body,
-		KeywordToCheck: task.KeywordCheck,
-		Timeout:        durationpb.New(time.Duration(task.TimeoutSec) * time.Second),
+		TaskId:         t.ID,
+		Url:            t.Url,
+		Method:         t.Method,
+		Headers:        t.Headers,
+		Body:           t.Body,
+		KeywordToCheck: t.KeywordCheck,
+		Timeout:        durationpb.New(time.Duration(t.TimeoutSec) * time.Second),
 	})
 	if err != nil {
 		r.log.Errorf("Agent DoProbe error: %v", err)
@@ -53,7 +54,7 @@ func (r *agentRepo) DoProbe(ctx context.Context, task *biz.Task) (*biz.ProbeResu
 		sslDays = reply.Trace.SslDaysRemaining
 	}
 
-	return &biz.ProbeResult{
+	return &probe_history.ProbeResult{
 		TaskId:       reply.TaskId,
 		StatusCode:   reply.StatusCode,
 		LatencyMs:    reply.LatencyMs,

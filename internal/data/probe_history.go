@@ -5,7 +5,7 @@ import (
 	"context"
 	"time"
 
-	"kratos-probe-controller/internal/biz"
+	"kratos-probe-controller/internal/biz/probe_history"
 
 	"github.com/go-kratos/kratos/v2/log"
 )
@@ -33,8 +33,8 @@ func (ProbeHistoryModel) TableName() string {
 
 // ==================== Converter ====================
 
-func probeHistoryModelToEntity(m *ProbeHistoryModel) *biz.ProbeResult {
-	return &biz.ProbeResult{
+func probeHistoryModelToEntity(m *ProbeHistoryModel) *probe_history.ProbeResult {
+	return &probe_history.ProbeResult{
 		TaskId:       m.TaskId,
 		StatusCode:   int32(m.StatusCode),
 		LatencyMs:    m.LatencyMs,
@@ -45,15 +45,15 @@ func probeHistoryModelToEntity(m *ProbeHistoryModel) *biz.ProbeResult {
 	}
 }
 
-func probeHistoryModelsToEntities(models []ProbeHistoryModel) []*biz.ProbeResult {
-	results := make([]*biz.ProbeResult, 0, len(models))
+func probeHistoryModelsToEntities(models []ProbeHistoryModel) []*probe_history.ProbeResult {
+	results := make([]*probe_history.ProbeResult, 0, len(models))
 	for _, m := range models {
 		results = append(results, probeHistoryModelToEntity(&m))
 	}
 	return results
 }
 
-func probeResultToHistoryModel(e *biz.ProbeResult) *ProbeHistoryModel {
+func probeResultToHistoryModel(e *probe_history.ProbeResult) *ProbeHistoryModel {
 	isSuccess := 1
 	if e.StatusCode != 200 {
 		isSuccess = 0
@@ -79,19 +79,19 @@ type probeHistoryRepo struct {
 }
 
 // NewProbeHistoryRepo 创建探测历史仓储
-func NewProbeHistoryRepo(data *Data, logger log.Logger) biz.ProbeHistoryRepo {
+func NewProbeHistoryRepo(data *Data, logger log.Logger) probe_history.ProbeHistoryRepo {
 	return &probeHistoryRepo{
 		data: data,
 		log:  log.NewHelper(logger),
 	}
 }
 
-func (r *probeHistoryRepo) SaveProbeResult(ctx context.Context, result *biz.ProbeResult) error {
+func (r *probeHistoryRepo) SaveProbeResult(ctx context.Context, result *probe_history.ProbeResult) error {
 	model := probeResultToHistoryModel(result)
 	return r.data.db.WithContext(ctx).Create(model).Error
 }
 
-func (r *probeHistoryRepo) GetProbeHistory(ctx context.Context, taskId int64) ([]*biz.ProbeResult, error) {
+func (r *probeHistoryRepo) GetProbeHistory(ctx context.Context, taskId int64) ([]*probe_history.ProbeResult, error) {
 	var models []ProbeHistoryModel
 	if err := r.data.db.WithContext(ctx).
 		Where("task_id = ?", taskId).

@@ -7,7 +7,9 @@
 package main
 
 import (
-	"kratos-probe-controller/internal/biz"
+	"kratos-probe-controller/internal/biz/alert"
+	"kratos-probe-controller/internal/biz/probe_history"
+	"kratos-probe-controller/internal/biz/task"
 	"kratos-probe-controller/internal/conf"
 	"kratos-probe-controller/internal/data"
 	"kratos-probe-controller/internal/data/registry"
@@ -42,8 +44,9 @@ func wireApp(confServer *conf.Server, confData *conf.Data, logger log.Logger, r 
 	agentRepo := data.NewAgentRepo(agentClient, logger)
 
 	// UseCases
-	alertUsecase := biz.NewAlertUsecase(alertRepo, logger)
-	taskUsecase := biz.NewTaskUsecase(taskRepo, probeHistoryRepo, agentRepo, alertUsecase, logger)
+	alertUsecase := alert.NewAlertUsecase(alertRepo, logger)
+	historyUsecase := probe_history.NewProbeHistoryUsecase(probeHistoryRepo, logger)
+	taskUsecase := task.NewTaskUsecase(taskRepo, historyUsecase, agentRepo, alertUsecase, logger)
 
 	// Services
 	managerService := service.NewManagerService(taskUsecase)
