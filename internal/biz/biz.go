@@ -1,3 +1,4 @@
+// Package biz 领域层 - Wire Provider Set
 package biz
 
 import "github.com/google/wire"

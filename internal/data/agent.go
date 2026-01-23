@@ -1,3 +1,4 @@
+// Package data 数据层 - Agent 远程调用
 package data
 
 import (
@@ -7,42 +8,30 @@ import (
 
 	pb "kratos-probe-controller/api/probe/v1"
 	"kratos-probe-controller/internal/biz"
+	"kratos-probe-controller/internal/data/registry"
 
 	"github.com/go-kratos/kratos/v2/log"
-	"github.com/go-kratos/kratos/v2/registry"
-	"github.com/go-kratos/kratos/v2/transport/grpc"
 	"google.golang.org/protobuf/types/known/durationpb"
 )
 
+// ==================== Repository ====================
+
 type agentRepo struct {
-	data *Data
-	log  *log.Helper
-	// Connection could be cached here or created per request (use pool/registry in production)
-	// For MVP, we maintain a single client if possible or dial per request (expensive so maybe keep conn)
-	client pb.ProbeServiceClient
+	agentClient *registry.AgentClient
+	log         *log.Helper
 }
 
-func NewAgentRepo(data *Data, logger log.Logger, r registry.Discovery) biz.AgentRepo {
-	conn, err := grpc.DialInsecure(
-		context.Background(),
-		grpc.WithEndpoint("discovery:///kratos-probe-agent.grpc"),
-		grpc.WithDiscovery(r),
-	)
-	if err != nil {
-		log.NewHelper(logger).Errorf("Failed to dial agent: %v", err)
-	}
-
-	client := pb.NewProbeServiceClient(conn)
-
+// NewAgentRepo 创建 Agent 仓储
+func NewAgentRepo(agentClient *registry.AgentClient, logger log.Logger) biz.AgentClient {
 	return &agentRepo{
-		data:   data,
-		log:    log.NewHelper(logger),
-		client: client,
+		agentClient: agentClient,
+		log:         log.NewHelper(logger),
 	}
 }
 
 func (r *agentRepo) DoProbe(ctx context.Context, task *biz.Task) (*biz.ProbeResult, error) {
-	req := &pb.DoProbeRequest{
+	// 使用 微服务.业务.方法 的方式调用
+	reply, err := r.agentClient.Probe.DoProbe(ctx, &pb.DoProbeRequest{
 		TaskId:         task.ID,
 		Url:            task.Url,
 		Method:         task.Method,
@@ -50,15 +39,13 @@ func (r *agentRepo) DoProbe(ctx context.Context, task *biz.Task) (*biz.ProbeResu
 		Body:           task.Body,
 		KeywordToCheck: task.KeywordCheck,
 		Timeout:        durationpb.New(time.Duration(task.TimeoutSec) * time.Second),
-	}
-
-	reply, err := r.client.DoProbe(ctx, req)
+	})
 	if err != nil {
 		r.log.Errorf("Agent DoProbe error: %v", err)
 		return nil, err
 	}
 
-	// Map Reply to Biz Entity
+	// 转换为领域实体
 	traceBytes, _ := json.Marshal(reply.Trace)
 
 	sslDays := int32(-1)

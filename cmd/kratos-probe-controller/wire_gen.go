@@ -10,12 +10,13 @@ import (
 	"kratos-probe-controller/internal/biz"
 	"kratos-probe-controller/internal/conf"
 	"kratos-probe-controller/internal/data"
+	"kratos-probe-controller/internal/data/registry"
 	"kratos-probe-controller/internal/server"
 	"kratos-probe-controller/internal/service"
 
 	"github.com/go-kratos/kratos/v2"
 	"github.com/go-kratos/kratos/v2/log"
-	"github.com/go-kratos/kratos/v2/registry"
+	kratosRegistry "github.com/go-kratos/kratos/v2/registry"
 
 	_ "go.uber.org/automaxprocs"
 )
@@ -23,21 +24,34 @@ import (
 // Injectors from wire.go:
 
 // wireApp init kratos application.
-// wireApp init kratos application.
-func wireApp(confServer *conf.Server, confData *conf.Data, logger log.Logger, r registry.Discovery, registrar registry.Registrar) (*kratos.App, func(), error) {
+func wireApp(confServer *conf.Server, confData *conf.Data, logger log.Logger, r kratosRegistry.Discovery, registrar kratosRegistry.Registrar) (*kratos.App, func(), error) {
 	dataData, cleanup, err := data.NewData(confData, logger)
 	if err != nil {
 		return nil, nil, err
 	}
+
+	// Data Repos
 	taskRepo := data.NewTaskRepo(dataData, logger)
 	alertRepo := data.NewAlertRepo(dataData, logger)
-	agentRepo := data.NewAgentRepo(dataData, logger, r)
+
+	// Registry Clients (远程微服务客户端)
+	agentClient := registry.NewAgentClient(logger, r)
+
+	// Agent Repo (使用 registry 客户端实现 biz 接口)
+	agentRepo := data.NewAgentRepo(agentClient, logger)
+
+	// UseCases
 	alertUsecase := biz.NewAlertUsecase(alertRepo, logger)
 	taskUsecase := biz.NewTaskUsecase(taskRepo, agentRepo, alertUsecase, logger)
+
+	// Services
 	managerService := service.NewManagerService(taskUsecase)
+
+	// Servers
 	grpcServer := server.NewGRPCServer(confServer, managerService, logger)
 	httpServer := server.NewHTTPServer(confServer, managerService, logger)
 	schedulerServer := server.NewSchedulerServer(taskUsecase, logger)
+
 	app := newApp(logger, grpcServer, httpServer, schedulerServer, registrar)
 	return app, func() {
 		cleanup()

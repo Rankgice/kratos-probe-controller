@@ -1,3 +1,4 @@
+// Package data 数据层 - 数据源初始化和 Wire Provider Set
 package data
 
 import (
@@ -12,19 +13,19 @@ import (
 // ProviderSet is data providers.
 var ProviderSet = wire.NewSet(NewData, NewTaskRepo, NewAlertRepo, NewAgentRepo)
 
-// Data .
+// Data 数据源
 type Data struct {
 	db *gorm.DB
 }
 
-// NewData .
+// NewData 初始化数据源
 func NewData(c *conf.Data, logger log.Logger) (*Data, func(), error) {
 	cleanup := func() {
 		log.Info("closing the data resources")
 	}
 
 	if c.Database == nil || c.Database.Source == "" {
-		return &Data{}, cleanup, nil // Or error
+		return &Data{}, cleanup, nil
 	}
 
 	db, err := gorm.Open(mysql.Open(c.Database.Source), &gorm.Config{})
