@@ -25,7 +25,7 @@ type agentRepo struct {
 func NewAgentRepo(data *Data, logger log.Logger, r registry.Discovery) biz.AgentRepo {
 	conn, err := grpc.DialInsecure(
 		context.Background(),
-		grpc.WithEndpoint("discovery:///kratos-probe-agent"),
+		grpc.WithEndpoint("discovery:///kratos-probe-agent.grpc"),
 		grpc.WithDiscovery(r),
 	)
 	if err != nil {
