@@ -23,17 +23,17 @@ func NewData(c *conf.Data, logger log.Logger) (*Data, func(), error) {
 		log.Info("closing the data resources")
 	}
 
-	// Assuming c.Database.Source contains the DSN
-	// If not, we might need to adjust conf.proto
-	// For now, let's assume it's there.
-	// If c.Database is nil, we might panic, so check it.
-
 	if c.Database == nil || c.Database.Source == "" {
 		return &Data{}, cleanup, nil // Or error
 	}
 
 	db, err := gorm.Open(mysql.Open(c.Database.Source), &gorm.Config{})
 	if err != nil {
+		return nil, nil, err
+	}
+
+	// Auto Migration
+	if err := db.AutoMigrate(&TaskModel{}, &AlertRuleModel{}, &ProbeHistoryModel{}); err != nil {
 		return nil, nil, err
 	}
 

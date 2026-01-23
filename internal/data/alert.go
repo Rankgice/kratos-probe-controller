@@ -20,22 +20,10 @@ func NewAlertRepo(data *Data, logger log.Logger) biz.AlertRepo {
 	}
 }
 
-type AlertRuleEntity struct {
-	ID            int64 `gorm:"primaryKey"`
-	TaskId        int64
-	ConditionType string
-	Threshold     float64
-	ChannelType   string
-	ChannelConfig string
-	IsEnabled     int
-}
-
-func (AlertRuleEntity) TableName() string {
-	return "alert_rules"
-}
+// AlertRuleModel 已在 task.go 中定义
 
 func (r *alertRepo) ListRulesByTaskID(ctx context.Context, taskID int64) ([]*biz.AlertRule, error) {
-	var entities []AlertRuleEntity
+	var entities []AlertRuleModel
 	if err := r.data.db.WithContext(ctx).Where("task_id = ?", taskID).Find(&entities).Error; err != nil {
 		return nil, err
 	}

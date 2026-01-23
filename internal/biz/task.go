@@ -31,8 +31,12 @@ type ProbeResult struct {
 }
 
 type TaskRepo interface {
+	CreateTask(ctx context.Context, task *Task) (int64, error)
+	DeleteTask(ctx context.Context, id int64) error
 	ListActiveTasks(ctx context.Context) ([]*Task, error)
+	ListAllTasks(ctx context.Context) ([]*Task, error)
 	SaveProbeResult(ctx context.Context, result *ProbeResult) error
+	GetProbeHistory(ctx context.Context, taskId int64) ([]*ProbeResult, error)
 }
 
 type AgentRepo interface {
@@ -67,6 +71,22 @@ func (uc *TaskUsecase) ExecuteProbe(ctx context.Context, task *Task) {
 
 	uc.repo.SaveProbeResult(ctx, result)
 	uc.alertUc.CheckAndAlert(ctx, task, result)
+}
+
+func (uc *TaskUsecase) CreateTask(ctx context.Context, task *Task) (int64, error) {
+	return uc.repo.CreateTask(ctx, task)
+}
+
+func (uc *TaskUsecase) DeleteTask(ctx context.Context, id int64) error {
+	return uc.repo.DeleteTask(ctx, id)
+}
+
+func (uc *TaskUsecase) ListTasks(ctx context.Context) ([]*Task, error) {
+	return uc.repo.ListAllTasks(ctx)
+}
+
+func (uc *TaskUsecase) GetProbeHistory(ctx context.Context, taskId int64) ([]*ProbeResult, error) {
+	return uc.repo.GetProbeHistory(ctx, taskId)
 }
 
 func (uc *TaskUsecase) StartScheduler(ctx context.Context) {
