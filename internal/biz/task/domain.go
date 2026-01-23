@@ -3,9 +3,7 @@ package task
 
 import (
 	"context"
-	"time"
 
-	"kratos-probe-controller/internal/biz/alert"
 	"kratos-probe-controller/internal/biz/probe_history"
 
 	"github.com/go-kratos/kratos/v2/log"
@@ -19,25 +17,19 @@ type AgentClient interface {
 // TaskUsecase 任务领域业务逻辑
 type TaskUsecase struct {
 	taskRepo    TaskRepo
-	historyUc   *probe_history.ProbeHistoryUsecase
 	agentClient AgentClient
-	alertUc     *alert.AlertUsecase
 	log         *log.Helper
 }
 
 // NewTaskUsecase 创建任务 UseCase
 func NewTaskUsecase(
 	taskRepo TaskRepo,
-	historyUc *probe_history.ProbeHistoryUsecase,
 	agentClient AgentClient,
-	alertUc *alert.AlertUsecase,
 	logger log.Logger,
 ) *TaskUsecase {
 	return &TaskUsecase{
 		taskRepo:    taskRepo,
-		historyUc:   historyUc,
 		agentClient: agentClient,
-		alertUc:     alertUc,
 		log:         log.NewHelper(logger),
 	}
 }
@@ -57,46 +49,13 @@ func (uc *TaskUsecase) ListTasks(ctx context.Context) ([]*Task, error) {
 	return uc.taskRepo.ListAllTasks(ctx)
 }
 
-// ExecuteProbe 执行探测
-func (uc *TaskUsecase) ExecuteProbe(ctx context.Context, task *Task) {
-	uc.log.Infof("Executing probe for task: %s (%s)", task.Name, task.Url)
-
-	result, err := uc.agentClient.DoProbe(ctx, task)
-	if err != nil {
-		uc.log.Errorf("Probe failed: %v", err)
-		result = &probe_history.ProbeResult{
-			TaskId:     task.ID,
-			StatusCode: 0,
-			LatencyMs:  0,
-			ErrorMsg:   err.Error(),
-			CreatedAt:  time.Now(),
-		}
-	}
-
-	uc.historyUc.SaveResult(ctx, result)
-	uc.alertUc.CheckAndAlert(ctx, task.ID, task.Name, result)
+// ListActiveTasks 获取启用的任务列表
+func (uc *TaskUsecase) ListActiveTasks(ctx context.Context) ([]*Task, error) {
+	return uc.taskRepo.ListActiveTasks(ctx)
 }
 
-// StartScheduler 启动调度器
-func (uc *TaskUsecase) StartScheduler(ctx context.Context) {
-	uc.log.Info("Starting scheduler...")
-	ticker := time.NewTicker(10 * time.Second)
-	defer ticker.Stop()
-
-	for {
-		select {
-		case <-ctx.Done():
-			uc.log.Info("Scheduler stopped")
-			return
-		case <-ticker.C:
-			tasks, err := uc.taskRepo.ListActiveTasks(ctx)
-			if err != nil {
-				uc.log.Errorf("Failed to list tasks: %v", err)
-				continue
-			}
-			for _, task := range tasks {
-				go uc.ExecuteProbe(ctx, task)
-			}
-		}
-	}
+// ExecuteProbe 执行探测（只负责探测，返回结果）
+func (uc *TaskUsecase) ExecuteProbe(ctx context.Context, task *Task) (*probe_history.ProbeResult, error) {
+	uc.log.Infof("Executing probe for task: %s (%s)", task.Name, task.Url)
+	return uc.agentClient.DoProbe(ctx, task)
 }

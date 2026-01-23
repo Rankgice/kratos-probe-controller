@@ -43,18 +43,18 @@ func wireApp(confServer *conf.Server, confData *conf.Data, logger log.Logger, r 
 	// Agent Repo (使用 registry 客户端实现 biz 接口)
 	agentRepo := data.NewAgentRepo(agentClient, logger)
 
-	// UseCases
+	// UseCases (不再相互依赖)
 	alertUsecase := alert.NewAlertUsecase(alertRepo, logger)
 	historyUsecase := probe_history.NewProbeHistoryUsecase(probeHistoryRepo, logger)
-	taskUsecase := task.NewTaskUsecase(taskRepo, historyUsecase, agentRepo, alertUsecase, logger)
+	taskUsecase := task.NewTaskUsecase(taskRepo, agentRepo, logger)
 
-	// Services
-	managerService := service.NewManagerService(taskUsecase)
+	// Services (编排多个 UseCase)
+	managerService := service.NewManagerService(taskUsecase, historyUsecase, alertUsecase, logger)
 
 	// Servers
 	grpcServer := server.NewGRPCServer(confServer, managerService, logger)
 	httpServer := server.NewHTTPServer(confServer, managerService, logger)
-	schedulerServer := server.NewSchedulerServer(taskUsecase, logger)
+	schedulerServer := server.NewSchedulerServer(managerService, logger)
 
 	app := newApp(logger, grpcServer, httpServer, schedulerServer, registrar)
 	return app, func() {
