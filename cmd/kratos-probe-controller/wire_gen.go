@@ -32,6 +32,7 @@ func wireApp(confServer *conf.Server, confData *conf.Data, logger log.Logger, r 
 
 	// Data Repos
 	taskRepo := data.NewTaskRepo(dataData, logger)
+	probeHistoryRepo := data.NewProbeHistoryRepo(dataData, logger)
 	alertRepo := data.NewAlertRepo(dataData, logger)
 
 	// Registry Clients (远程微服务客户端)
@@ -42,7 +43,7 @@ func wireApp(confServer *conf.Server, confData *conf.Data, logger log.Logger, r 
 
 	// UseCases
 	alertUsecase := biz.NewAlertUsecase(alertRepo, logger)
-	taskUsecase := biz.NewTaskUsecase(taskRepo, agentRepo, alertUsecase, logger)
+	taskUsecase := biz.NewTaskUsecase(taskRepo, probeHistoryRepo, agentRepo, alertUsecase, logger)
 
 	// Services
 	managerService := service.NewManagerService(taskUsecase)

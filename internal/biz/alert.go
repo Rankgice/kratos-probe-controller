@@ -1,4 +1,4 @@
-// Package biz 领域层 - 告警领域 UseCase
+// Package biz 领域层 - Alert 业务（Entity + Repo接口 + UseCase）
 package biz
 
 import (
@@ -6,6 +6,28 @@ import (
 
 	"github.com/go-kratos/kratos/v2/log"
 )
+
+// ==================== Entity ====================
+
+// AlertRule 告警规则领域实体
+type AlertRule struct {
+	ID            int64
+	TaskId        int64
+	ConditionType string // failure_rate, latency_avg, ssl_expiry
+	Threshold     float64
+	ChannelType   string // webhook, email
+	ChannelConfig string // JSON
+	IsEnabled     int
+}
+
+// ==================== Repo Interface ====================
+
+// AlertRepo 告警仓储接口
+type AlertRepo interface {
+	ListRulesByTaskID(ctx context.Context, taskID int64) ([]*AlertRule, error)
+}
+
+// ==================== UseCase ====================
 
 // AlertUsecase 告警领域业务逻辑
 type AlertUsecase struct {
