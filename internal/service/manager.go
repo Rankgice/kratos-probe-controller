@@ -37,6 +37,8 @@ func NewManagerService(
 	}
 }
 
+// ==================== 任务管理 ====================
+
 func (s *ManagerService) CreateTask(ctx context.Context, req *pb.CreateTaskRequest) (*pb.CreateTaskReply, error) {
 	t := &task.Task{
 		Name:         req.Name,
@@ -56,34 +58,108 @@ func (s *ManagerService) CreateTask(ctx context.Context, req *pb.CreateTaskReque
 	}, nil
 }
 
-func (s *ManagerService) DeleteTask(ctx context.Context, req *pb.DeleteTaskRequest) (*pb.DeleteTaskReply, error) {
-	err := s.taskUc.DeleteTask(ctx, req.Id)
-	if err != nil {
+func (s *ManagerService) UpdateTask(ctx context.Context, req *pb.UpdateTaskRequest) (*pb.UpdateTaskReply, error) {
+	t := &task.Task{
+		ID:           req.Id,
+		Name:         req.Name,
+		Url:          req.Url,
+		Method:       req.Method,
+		CronSpec:     req.CronSpec,
+		KeywordCheck: req.KeywordCheck,
+		TimeoutSec:   int(req.TimeoutSec),
+		Status:       int(req.Status),
+	}
+	if err := s.taskUc.UpdateTask(ctx, t); err != nil {
 		return nil, err
 	}
+	return &pb.UpdateTaskReply{Success: true}, nil
+}
+
+func (s *ManagerService) DeleteTask(ctx context.Context, req *pb.DeleteTaskRequest) (*pb.DeleteTaskReply, error) {
+	// 删除关联的告警规则
+	if err := s.alertUc.DeleteByTaskID(ctx, req.Id); err != nil {
+		s.log.Warnf("Failed to delete alert rules for task %d: %v", req.Id, err)
+	}
+
+	// 删除关联的探测历史
+	if err := s.historyUc.DeleteByTaskID(ctx, req.Id); err != nil {
+		s.log.Warnf("Failed to delete probe history for task %d: %v", req.Id, err)
+	}
+
+	// 删除任务
+	if err := s.taskUc.DeleteTask(ctx, req.Id); err != nil {
+		return nil, err
+	}
+
 	return &pb.DeleteTaskReply{Success: true}, nil
 }
 
 func (s *ManagerService) ListTasks(ctx context.Context, req *pb.ListTasksRequest) (*pb.ListTasksReply, error) {
-	tasks, err := s.taskUc.ListTasks(ctx)
+	query := &task.TaskQuery{
+		Page:     int(req.Page),
+		PageSize: int(req.PageSize),
+		Name:     req.Name,
+		Status:   int(req.Status),
+	}
+
+	// 默认分页
+	if query.Page <= 0 {
+		query.Page = 1
+	}
+	if query.PageSize <= 0 {
+		query.PageSize = 20
+	}
+
+	tasks, total, err := s.taskUc.ListTasks(ctx, query)
 	if err != nil {
 		return nil, err
 	}
+
 	list := make([]*pb.ListTasksReply_Task, 0, len(tasks))
 	for _, t := range tasks {
 		list = append(list, &pb.ListTasksReply_Task{
-			Id:       t.ID,
-			Name:     t.Name,
-			Url:      t.Url,
-			CronSpec: t.CronSpec,
-			Status:   int32(t.Status),
+			Id:         t.ID,
+			Name:       t.Name,
+			Url:        t.Url,
+			Method:     t.Method,
+			CronSpec:   t.CronSpec,
+			TimeoutSec: int32(t.TimeoutSec),
+			Status:     int32(t.Status),
+			CreatedAt:  &timestamppb.Timestamp{Seconds: t.CreatedAt.Unix()},
 		})
 	}
-	return &pb.ListTasksReply{Tasks: list}, nil
+	return &pb.ListTasksReply{Tasks: list, Total: total}, nil
 }
 
+// ==================== 探测历史 ====================
+
 func (s *ManagerService) GetProbeHistory(ctx context.Context, req *pb.GetProbeHistoryRequest) (*pb.GetProbeHistoryReply, error) {
-	results, err := s.historyUc.GetHistory(ctx, req.TaskId)
+	query := &probe_history.HistoryQuery{
+		TaskId:   req.TaskId,
+		Status:   int(req.Status),
+		Page:     int(req.Page),
+		PageSize: int(req.PageSize),
+	}
+
+	// 默认分页
+	if query.Page <= 0 {
+		query.Page = 1
+	}
+	if query.PageSize <= 0 {
+		query.PageSize = 20
+	}
+
+	// 时间筛选
+	if req.StartTime != nil {
+		t := req.StartTime.AsTime()
+		query.StartTime = &t
+	}
+	if req.EndTime != nil {
+		t := req.EndTime.AsTime()
+		query.EndTime = &t
+	}
+
+	results, total, err := s.historyUc.GetHistory(ctx, query)
 	if err != nil {
 		return nil, err
 	}
@@ -91,15 +167,81 @@ func (s *ManagerService) GetProbeHistory(ctx context.Context, req *pb.GetProbeHi
 	list := make([]*pb.GetProbeHistoryReply_Record, 0, len(results))
 	for _, r := range results {
 		list = append(list, &pb.GetProbeHistoryReply_Record{
-			Id:         0,
-			StatusCode: r.StatusCode,
-			LatencyMs:  r.LatencyMs,
-			ErrorMsg:   r.ErrorMsg,
-			CreatedAt:  &timestamppb.Timestamp{Seconds: r.CreatedAt.Unix()},
+			Id:           r.ID,
+			TaskId:       r.TaskId,
+			TaskName:     r.TaskName,
+			StatusCode:   r.StatusCode,
+			LatencyMs:    r.LatencyMs,
+			ErrorMsg:     r.ErrorMsg,
+			IsSuccess:    int32(r.IsSuccess),
+			TraceDetails: r.TraceDetails,
+			CreatedAt:    &timestamppb.Timestamp{Seconds: r.CreatedAt.Unix()},
 		})
 	}
-	return &pb.GetProbeHistoryReply{Records: list}, nil
+	return &pb.GetProbeHistoryReply{Records: list, Total: total}, nil
 }
+
+// ==================== 告警规则 ====================
+
+func (s *ManagerService) CreateAlertRule(ctx context.Context, req *pb.CreateAlertRuleRequest) (*pb.CreateAlertRuleReply, error) {
+	rule := &alert.AlertRule{
+		TaskId:        req.TaskId,
+		ConditionType: req.ConditionType,
+		Threshold:     req.Threshold,
+		ChannelType:   req.ChannelType,
+		ChannelConfig: req.ChannelConfig,
+	}
+	id, err := s.alertUc.CreateAlertRule(ctx, rule)
+	if err != nil {
+		return nil, err
+	}
+	return &pb.CreateAlertRuleReply{Id: id, Message: "Success"}, nil
+}
+
+func (s *ManagerService) UpdateAlertRule(ctx context.Context, req *pb.UpdateAlertRuleRequest) (*pb.UpdateAlertRuleReply, error) {
+	rule := &alert.AlertRule{
+		ID:            req.Id,
+		ConditionType: req.ConditionType,
+		Threshold:     req.Threshold,
+		ChannelType:   req.ChannelType,
+		ChannelConfig: req.ChannelConfig,
+		IsEnabled:     int(req.IsEnabled),
+	}
+	if err := s.alertUc.UpdateAlertRule(ctx, rule); err != nil {
+		return nil, err
+	}
+	return &pb.UpdateAlertRuleReply{Success: true}, nil
+}
+
+func (s *ManagerService) DeleteAlertRule(ctx context.Context, req *pb.DeleteAlertRuleRequest) (*pb.DeleteAlertRuleReply, error) {
+	if err := s.alertUc.DeleteAlertRule(ctx, req.Id); err != nil {
+		return nil, err
+	}
+	return &pb.DeleteAlertRuleReply{Success: true}, nil
+}
+
+func (s *ManagerService) ListAlertRules(ctx context.Context, req *pb.ListAlertRulesRequest) (*pb.ListAlertRulesReply, error) {
+	rules, err := s.alertUc.ListAlertRules(ctx, req.TaskId)
+	if err != nil {
+		return nil, err
+	}
+
+	list := make([]*pb.ListAlertRulesReply_AlertRule, 0, len(rules))
+	for _, r := range rules {
+		list = append(list, &pb.ListAlertRulesReply_AlertRule{
+			Id:            r.ID,
+			TaskId:        r.TaskId,
+			ConditionType: r.ConditionType,
+			Threshold:     r.Threshold,
+			ChannelType:   r.ChannelType,
+			ChannelConfig: r.ChannelConfig,
+			IsEnabled:     int32(r.IsEnabled),
+		})
+	}
+	return &pb.ListAlertRulesReply{Rules: list}, nil
+}
+
+// ==================== 调度相关 ====================
 
 // ExecuteProbeAndProcess 执行探测并处理结果（编排多个 UseCase）
 func (s *ManagerService) ExecuteProbeAndProcess(ctx context.Context, t *task.Task) {

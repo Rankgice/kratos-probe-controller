@@ -52,6 +52,7 @@ func taskModelToEntity(m *TaskModel) *task.Task {
 		CronSpec:     m.CronSpec,
 		TimeoutSec:   m.TimeoutSec,
 		Status:       m.Status,
+		CreatedAt:    m.CreatedAt,
 	}
 }
 
@@ -103,16 +104,30 @@ func (r *taskRepo) CreateTask(ctx context.Context, t *task.Task) (int64, error) 
 	return model.ID, nil
 }
 
+func (r *taskRepo) UpdateTask(ctx context.Context, t *task.Task) error {
+	model := taskEntityToModel(t)
+	return r.data.db.WithContext(ctx).Model(&TaskModel{}).Where("id = ?", t.ID).Updates(map[string]interface{}{
+		"name":          model.Name,
+		"url":           model.Url,
+		"method":        model.Method,
+		"headers":       model.Headers,
+		"keyword_check": model.KeywordCheck,
+		"cron_spec":     model.CronSpec,
+		"timeout_sec":   model.TimeoutSec,
+		"status":        model.Status,
+	}).Error
+}
+
 func (r *taskRepo) DeleteTask(ctx context.Context, id int64) error {
 	return r.data.db.WithContext(ctx).Delete(&TaskModel{}, id).Error
 }
 
-func (r *taskRepo) ListAllTasks(ctx context.Context) ([]*task.Task, error) {
-	var models []TaskModel
-	if err := r.data.db.WithContext(ctx).Find(&models).Error; err != nil {
+func (r *taskRepo) GetTaskByID(ctx context.Context, id int64) (*task.Task, error) {
+	var model TaskModel
+	if err := r.data.db.WithContext(ctx).First(&model, id).Error; err != nil {
 		return nil, err
 	}
-	return taskModelsToEntities(models), nil
+	return taskModelToEntity(&model), nil
 }
 
 func (r *taskRepo) ListActiveTasks(ctx context.Context) ([]*task.Task, error) {
@@ -121,4 +136,36 @@ func (r *taskRepo) ListActiveTasks(ctx context.Context) ([]*task.Task, error) {
 		return nil, err
 	}
 	return taskModelsToEntities(models), nil
+}
+
+func (r *taskRepo) ListTasks(ctx context.Context, query *task.TaskQuery) ([]*task.Task, int64, error) {
+	var models []TaskModel
+	var total int64
+
+	db := r.data.db.WithContext(ctx).Model(&TaskModel{})
+
+	// 筛选条件
+	if query.Name != "" {
+		db = db.Where("name LIKE ?", "%"+query.Name+"%")
+	}
+	if query.Status >= 0 {
+		db = db.Where("status = ?", query.Status)
+	}
+
+	// 获取总数
+	if err := db.Count(&total).Error; err != nil {
+		return nil, 0, err
+	}
+
+	// 分页
+	if query.Page > 0 && query.PageSize > 0 {
+		offset := (query.Page - 1) * query.PageSize
+		db = db.Offset(offset).Limit(query.PageSize)
+	}
+
+	if err := db.Order("id DESC").Find(&models).Error; err != nil {
+		return nil, 0, err
+	}
+
+	return taskModelsToEntities(models), total, nil
 }

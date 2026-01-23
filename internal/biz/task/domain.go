@@ -39,14 +39,24 @@ func (uc *TaskUsecase) CreateTask(ctx context.Context, task *Task) (int64, error
 	return uc.taskRepo.CreateTask(ctx, task)
 }
 
+// UpdateTask 更新任务
+func (uc *TaskUsecase) UpdateTask(ctx context.Context, task *Task) error {
+	return uc.taskRepo.UpdateTask(ctx, task)
+}
+
 // DeleteTask 删除任务
 func (uc *TaskUsecase) DeleteTask(ctx context.Context, id int64) error {
 	return uc.taskRepo.DeleteTask(ctx, id)
 }
 
-// ListTasks 获取所有任务列表
-func (uc *TaskUsecase) ListTasks(ctx context.Context) ([]*Task, error) {
-	return uc.taskRepo.ListAllTasks(ctx)
+// GetTaskByID 获取单个任务
+func (uc *TaskUsecase) GetTaskByID(ctx context.Context, id int64) (*Task, error) {
+	return uc.taskRepo.GetTaskByID(ctx, id)
+}
+
+// ListTasks 获取任务列表（分页+筛选）
+func (uc *TaskUsecase) ListTasks(ctx context.Context, query *TaskQuery) ([]*Task, int64, error) {
+	return uc.taskRepo.ListTasks(ctx, query)
 }
 
 // ListActiveTasks 获取启用的任务列表

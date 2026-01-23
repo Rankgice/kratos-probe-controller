@@ -6,17 +6,145 @@ info:
     title: ManagerService API
     version: 0.0.1
 paths:
+    /manager/v1/alert-rules:
+        get:
+            tags:
+                - ManagerService
+            description: 获取告警规则列表
+            operationId: ManagerService_ListAlertRules
+            parameters:
+                - name: taskId
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListAlertRulesReply'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+        post:
+            tags:
+                - ManagerService
+            description: 创建告警规则
+            operationId: ManagerService_CreateAlertRule
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CreateAlertRuleRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CreateAlertRuleReply'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /manager/v1/alert-rules/{id}:
+        put:
+            tags:
+                - ManagerService
+            description: 更新告警规则
+            operationId: ManagerService_UpdateAlertRule
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdateAlertRuleRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/UpdateAlertRuleReply'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+        delete:
+            tags:
+                - ManagerService
+            description: 删除告警规则
+            operationId: ManagerService_DeleteAlertRule
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/DeleteAlertRuleReply'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
     /manager/v1/history:
         get:
             tags:
                 - ManagerService
-            description: 获取探测历史数据
+            description: 获取探测历史数据（支持分页和筛选）
             operationId: ManagerService_GetProbeHistory
             parameters:
                 - name: taskId
                   in: query
                   schema:
                     type: string
+                - name: status
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: page
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: startTime
+                  in: query
+                  schema:
+                    type: string
+                    format: date-time
+                - name: endTime
+                  in: query
+                  schema:
+                    type: string
+                    format: date-time
             responses:
                 "200":
                     description: OK
@@ -34,8 +162,28 @@ paths:
         get:
             tags:
                 - ManagerService
-            description: 获取任务列表
+            description: 获取任务列表（支持分页和筛选）
             operationId: ManagerService_ListTasks
+            parameters:
+                - name: page
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: name
+                  in: query
+                  schema:
+                    type: string
+                - name: status
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
             responses:
                 "200":
                     description: OK
@@ -74,10 +222,40 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/Status'
     /manager/v1/tasks/{id}:
+        put:
+            tags:
+                - ManagerService
+            description: 更新探测任务
+            operationId: ManagerService_UpdateTask
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdateTaskRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/UpdateTaskReply'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
         delete:
             tags:
                 - ManagerService
-            description: 删除探测任务
+            description: 删除探测任务（同时删除关联的告警规则和日志）
             operationId: ManagerService_DeleteTask
             parameters:
                 - name: id
@@ -100,6 +278,27 @@ paths:
                                 $ref: '#/components/schemas/Status'
 components:
     schemas:
+        CreateAlertRuleReply:
+            type: object
+            properties:
+                id:
+                    type: string
+                message:
+                    type: string
+        CreateAlertRuleRequest:
+            type: object
+            properties:
+                taskId:
+                    type: string
+                conditionType:
+                    type: string
+                threshold:
+                    type: number
+                    format: double
+                channelType:
+                    type: string
+                channelConfig:
+                    type: string
         CreateTaskReply:
             type: object
             properties:
@@ -123,6 +322,11 @@ components:
                 timeoutSec:
                     type: integer
                     format: int32
+        DeleteAlertRuleReply:
+            type: object
+            properties:
+                success:
+                    type: boolean
         DeleteTaskReply:
             type: object
             properties:
@@ -135,10 +339,16 @@ components:
                     type: array
                     items:
                         $ref: '#/components/schemas/GetProbeHistoryReply_Record'
+                total:
+                    type: string
         GetProbeHistoryReply_Record:
             type: object
             properties:
                 id:
+                    type: string
+                taskId:
+                    type: string
+                taskName:
                     type: string
                 statusCode:
                     type: integer
@@ -146,6 +356,11 @@ components:
                 latencyMs:
                     type: string
                 errorMsg:
+                    type: string
+                isSuccess:
+                    type: integer
+                    format: int32
+                traceDetails:
                     type: string
                 createdAt:
                     type: string
@@ -158,6 +373,32 @@ components:
                     description: The type of the serialized message.
             additionalProperties: true
             description: Contains an arbitrary serialized message along with a @type that describes the type of the serialized message.
+        ListAlertRulesReply:
+            type: object
+            properties:
+                rules:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/ListAlertRulesReply_AlertRule'
+        ListAlertRulesReply_AlertRule:
+            type: object
+            properties:
+                id:
+                    type: string
+                taskId:
+                    type: string
+                conditionType:
+                    type: string
+                threshold:
+                    type: number
+                    format: double
+                channelType:
+                    type: string
+                channelConfig:
+                    type: string
+                isEnabled:
+                    type: integer
+                    format: int32
         ListTasksReply:
             type: object
             properties:
@@ -165,6 +406,8 @@ components:
                     type: array
                     items:
                         $ref: '#/components/schemas/ListTasksReply_Task'
+                total:
+                    type: string
         ListTasksReply_Task:
             type: object
             properties:
@@ -174,11 +417,19 @@ components:
                     type: string
                 url:
                     type: string
+                method:
+                    type: string
                 cronSpec:
                     type: string
+                timeoutSec:
+                    type: integer
+                    format: int32
                 status:
                     type: integer
                     format: int32
+                createdAt:
+                    type: string
+                    format: date-time
         Status:
             type: object
             properties:
@@ -195,5 +446,53 @@ components:
                         $ref: '#/components/schemas/GoogleProtobufAny'
                     description: A list of messages that carry the error details.  There is a common set of message types for APIs to use.
             description: 'The `Status` type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by [gRPC](https://github.com/grpc). Each `Status` message contains three pieces of data: error code, error message, and error details. You can find out more about this error model and how to work with it in the [API Design Guide](https://cloud.google.com/apis/design/errors).'
+        UpdateAlertRuleReply:
+            type: object
+            properties:
+                success:
+                    type: boolean
+        UpdateAlertRuleRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                conditionType:
+                    type: string
+                threshold:
+                    type: number
+                    format: double
+                channelType:
+                    type: string
+                channelConfig:
+                    type: string
+                isEnabled:
+                    type: integer
+                    format: int32
+        UpdateTaskReply:
+            type: object
+            properties:
+                success:
+                    type: boolean
+        UpdateTaskRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
+                url:
+                    type: string
+                method:
+                    type: string
+                cronSpec:
+                    type: string
+                keywordCheck:
+                    type: string
+                timeoutSec:
+                    type: integer
+                    format: int32
+                status:
+                    type: integer
+                    format: int32
 tags:
     - name: ManagerService

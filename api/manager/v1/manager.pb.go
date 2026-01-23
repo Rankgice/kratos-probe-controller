@@ -25,12 +25,12 @@ const (
 
 type CreateTaskRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`                                     // 任务名称
-	Url           string                 `protobuf:"bytes,2,opt,name=url,proto3" json:"url,omitempty"`                                       // 目标 URL
-	Method        string                 `protobuf:"bytes,3,opt,name=method,proto3" json:"method,omitempty"`                                 // GET, POST, etc.
-	CronSpec      string                 `protobuf:"bytes,4,opt,name=cron_spec,json=cronSpec,proto3" json:"cron_spec,omitempty"`             // 定时规则 (如 "*/1 * * * *")
-	KeywordCheck  string                 `protobuf:"bytes,5,opt,name=keyword_check,json=keywordCheck,proto3" json:"keyword_check,omitempty"` // 关键字检查
-	TimeoutSec    int32                  `protobuf:"varint,6,opt,name=timeout_sec,json=timeoutSec,proto3" json:"timeout_sec,omitempty"`      // 超时时间
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Url           string                 `protobuf:"bytes,2,opt,name=url,proto3" json:"url,omitempty"`
+	Method        string                 `protobuf:"bytes,3,opt,name=method,proto3" json:"method,omitempty"`
+	CronSpec      string                 `protobuf:"bytes,4,opt,name=cron_spec,json=cronSpec,proto3" json:"cron_spec,omitempty"`
+	KeywordCheck  string                 `protobuf:"bytes,5,opt,name=keyword_check,json=keywordCheck,proto3" json:"keyword_check,omitempty"`
+	TimeoutSec    int32                  `protobuf:"varint,6,opt,name=timeout_sec,json=timeoutSec,proto3" json:"timeout_sec,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -159,6 +159,150 @@ func (x *CreateTaskReply) GetMessage() string {
 	return ""
 }
 
+type UpdateTaskRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	Url           string                 `protobuf:"bytes,3,opt,name=url,proto3" json:"url,omitempty"`
+	Method        string                 `protobuf:"bytes,4,opt,name=method,proto3" json:"method,omitempty"`
+	CronSpec      string                 `protobuf:"bytes,5,opt,name=cron_spec,json=cronSpec,proto3" json:"cron_spec,omitempty"`
+	KeywordCheck  string                 `protobuf:"bytes,6,opt,name=keyword_check,json=keywordCheck,proto3" json:"keyword_check,omitempty"`
+	TimeoutSec    int32                  `protobuf:"varint,7,opt,name=timeout_sec,json=timeoutSec,proto3" json:"timeout_sec,omitempty"`
+	Status        int32                  `protobuf:"varint,8,opt,name=status,proto3" json:"status,omitempty"` // 1=启用, 0=停用
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateTaskRequest) Reset() {
+	*x = UpdateTaskRequest{}
+	mi := &file_api_manager_v1_manager_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateTaskRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateTaskRequest) ProtoMessage() {}
+
+func (x *UpdateTaskRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_manager_v1_manager_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateTaskRequest.ProtoReflect.Descriptor instead.
+func (*UpdateTaskRequest) Descriptor() ([]byte, []int) {
+	return file_api_manager_v1_manager_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *UpdateTaskRequest) GetId() int64 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+func (x *UpdateTaskRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *UpdateTaskRequest) GetUrl() string {
+	if x != nil {
+		return x.Url
+	}
+	return ""
+}
+
+func (x *UpdateTaskRequest) GetMethod() string {
+	if x != nil {
+		return x.Method
+	}
+	return ""
+}
+
+func (x *UpdateTaskRequest) GetCronSpec() string {
+	if x != nil {
+		return x.CronSpec
+	}
+	return ""
+}
+
+func (x *UpdateTaskRequest) GetKeywordCheck() string {
+	if x != nil {
+		return x.KeywordCheck
+	}
+	return ""
+}
+
+func (x *UpdateTaskRequest) GetTimeoutSec() int32 {
+	if x != nil {
+		return x.TimeoutSec
+	}
+	return 0
+}
+
+func (x *UpdateTaskRequest) GetStatus() int32 {
+	if x != nil {
+		return x.Status
+	}
+	return 0
+}
+
+type UpdateTaskReply struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Success       bool                   `protobuf:"varint,1,opt,name=success,proto3" json:"success,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateTaskReply) Reset() {
+	*x = UpdateTaskReply{}
+	mi := &file_api_manager_v1_manager_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateTaskReply) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateTaskReply) ProtoMessage() {}
+
+func (x *UpdateTaskReply) ProtoReflect() protoreflect.Message {
+	mi := &file_api_manager_v1_manager_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateTaskReply.ProtoReflect.Descriptor instead.
+func (*UpdateTaskReply) Descriptor() ([]byte, []int) {
+	return file_api_manager_v1_manager_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *UpdateTaskReply) GetSuccess() bool {
+	if x != nil {
+		return x.Success
+	}
+	return false
+}
+
 type DeleteTaskRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -168,7 +312,7 @@ type DeleteTaskRequest struct {
 
 func (x *DeleteTaskRequest) Reset() {
 	*x = DeleteTaskRequest{}
-	mi := &file_api_manager_v1_manager_proto_msgTypes[2]
+	mi := &file_api_manager_v1_manager_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -180,7 +324,7 @@ func (x *DeleteTaskRequest) String() string {
 func (*DeleteTaskRequest) ProtoMessage() {}
 
 func (x *DeleteTaskRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_manager_v1_manager_proto_msgTypes[2]
+	mi := &file_api_manager_v1_manager_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -193,7 +337,7 @@ func (x *DeleteTaskRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteTaskRequest.ProtoReflect.Descriptor instead.
 func (*DeleteTaskRequest) Descriptor() ([]byte, []int) {
-	return file_api_manager_v1_manager_proto_rawDescGZIP(), []int{2}
+	return file_api_manager_v1_manager_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *DeleteTaskRequest) GetId() int64 {
@@ -212,7 +356,7 @@ type DeleteTaskReply struct {
 
 func (x *DeleteTaskReply) Reset() {
 	*x = DeleteTaskReply{}
-	mi := &file_api_manager_v1_manager_proto_msgTypes[3]
+	mi := &file_api_manager_v1_manager_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -224,7 +368,7 @@ func (x *DeleteTaskReply) String() string {
 func (*DeleteTaskReply) ProtoMessage() {}
 
 func (x *DeleteTaskReply) ProtoReflect() protoreflect.Message {
-	mi := &file_api_manager_v1_manager_proto_msgTypes[3]
+	mi := &file_api_manager_v1_manager_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -237,7 +381,7 @@ func (x *DeleteTaskReply) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteTaskReply.ProtoReflect.Descriptor instead.
 func (*DeleteTaskReply) Descriptor() ([]byte, []int) {
-	return file_api_manager_v1_manager_proto_rawDescGZIP(), []int{3}
+	return file_api_manager_v1_manager_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *DeleteTaskReply) GetSuccess() bool {
@@ -249,13 +393,17 @@ func (x *DeleteTaskReply) GetSuccess() bool {
 
 type ListTasksRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
+	Page          int32                  `protobuf:"varint,1,opt,name=page,proto3" json:"page,omitempty"`                         // 页码，从1开始
+	PageSize      int32                  `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"` // 每页数量
+	Name          string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`                          // 按名称筛选（模糊匹配）
+	Status        int32                  `protobuf:"varint,4,opt,name=status,proto3" json:"status,omitempty"`                     // 按状态筛选: -1=全部, 0=停用, 1=启用
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ListTasksRequest) Reset() {
 	*x = ListTasksRequest{}
-	mi := &file_api_manager_v1_manager_proto_msgTypes[4]
+	mi := &file_api_manager_v1_manager_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -267,7 +415,7 @@ func (x *ListTasksRequest) String() string {
 func (*ListTasksRequest) ProtoMessage() {}
 
 func (x *ListTasksRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_manager_v1_manager_proto_msgTypes[4]
+	mi := &file_api_manager_v1_manager_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -280,19 +428,48 @@ func (x *ListTasksRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListTasksRequest.ProtoReflect.Descriptor instead.
 func (*ListTasksRequest) Descriptor() ([]byte, []int) {
-	return file_api_manager_v1_manager_proto_rawDescGZIP(), []int{4}
+	return file_api_manager_v1_manager_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *ListTasksRequest) GetPage() int32 {
+	if x != nil {
+		return x.Page
+	}
+	return 0
+}
+
+func (x *ListTasksRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+func (x *ListTasksRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *ListTasksRequest) GetStatus() int32 {
+	if x != nil {
+		return x.Status
+	}
+	return 0
 }
 
 type ListTasksReply struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Tasks         []*ListTasksReply_Task `protobuf:"bytes,1,rep,name=tasks,proto3" json:"tasks,omitempty"`
+	Total         int64                  `protobuf:"varint,2,opt,name=total,proto3" json:"total,omitempty"` // 总数
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ListTasksReply) Reset() {
 	*x = ListTasksReply{}
-	mi := &file_api_manager_v1_manager_proto_msgTypes[5]
+	mi := &file_api_manager_v1_manager_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -304,7 +481,7 @@ func (x *ListTasksReply) String() string {
 func (*ListTasksReply) ProtoMessage() {}
 
 func (x *ListTasksReply) ProtoReflect() protoreflect.Message {
-	mi := &file_api_manager_v1_manager_proto_msgTypes[5]
+	mi := &file_api_manager_v1_manager_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -317,7 +494,7 @@ func (x *ListTasksReply) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListTasksReply.ProtoReflect.Descriptor instead.
 func (*ListTasksReply) Descriptor() ([]byte, []int) {
-	return file_api_manager_v1_manager_proto_rawDescGZIP(), []int{5}
+	return file_api_manager_v1_manager_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *ListTasksReply) GetTasks() []*ListTasksReply_Task {
@@ -327,16 +504,28 @@ func (x *ListTasksReply) GetTasks() []*ListTasksReply_Task {
 	return nil
 }
 
+func (x *ListTasksReply) GetTotal() int64 {
+	if x != nil {
+		return x.Total
+	}
+	return 0
+}
+
 type GetProbeHistoryRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	TaskId        int64                  `protobuf:"varint,1,opt,name=task_id,json=taskId,proto3" json:"task_id,omitempty"`
+	TaskId        int64                  `protobuf:"varint,1,opt,name=task_id,json=taskId,proto3" json:"task_id,omitempty"`         // 任务ID（0=全部）
+	Status        int32                  `protobuf:"varint,2,opt,name=status,proto3" json:"status,omitempty"`                       // 状态筛选: -1=全部, 0=失败, 1=成功
+	Page          int32                  `protobuf:"varint,3,opt,name=page,proto3" json:"page,omitempty"`                           // 页码
+	PageSize      int32                  `protobuf:"varint,4,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`   // 每页数量
+	StartTime     *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=start_time,json=startTime,proto3" json:"start_time,omitempty"` // 开始时间
+	EndTime       *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=end_time,json=endTime,proto3" json:"end_time,omitempty"`       // 结束时间
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *GetProbeHistoryRequest) Reset() {
 	*x = GetProbeHistoryRequest{}
-	mi := &file_api_manager_v1_manager_proto_msgTypes[6]
+	mi := &file_api_manager_v1_manager_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -348,7 +537,7 @@ func (x *GetProbeHistoryRequest) String() string {
 func (*GetProbeHistoryRequest) ProtoMessage() {}
 
 func (x *GetProbeHistoryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_manager_v1_manager_proto_msgTypes[6]
+	mi := &file_api_manager_v1_manager_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -361,7 +550,7 @@ func (x *GetProbeHistoryRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetProbeHistoryRequest.ProtoReflect.Descriptor instead.
 func (*GetProbeHistoryRequest) Descriptor() ([]byte, []int) {
-	return file_api_manager_v1_manager_proto_rawDescGZIP(), []int{6}
+	return file_api_manager_v1_manager_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *GetProbeHistoryRequest) GetTaskId() int64 {
@@ -371,16 +560,52 @@ func (x *GetProbeHistoryRequest) GetTaskId() int64 {
 	return 0
 }
 
+func (x *GetProbeHistoryRequest) GetStatus() int32 {
+	if x != nil {
+		return x.Status
+	}
+	return 0
+}
+
+func (x *GetProbeHistoryRequest) GetPage() int32 {
+	if x != nil {
+		return x.Page
+	}
+	return 0
+}
+
+func (x *GetProbeHistoryRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+func (x *GetProbeHistoryRequest) GetStartTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.StartTime
+	}
+	return nil
+}
+
+func (x *GetProbeHistoryRequest) GetEndTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.EndTime
+	}
+	return nil
+}
+
 type GetProbeHistoryReply struct {
 	state         protoimpl.MessageState         `protogen:"open.v1"`
 	Records       []*GetProbeHistoryReply_Record `protobuf:"bytes,1,rep,name=records,proto3" json:"records,omitempty"`
+	Total         int64                          `protobuf:"varint,2,opt,name=total,proto3" json:"total,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *GetProbeHistoryReply) Reset() {
 	*x = GetProbeHistoryReply{}
-	mi := &file_api_manager_v1_manager_proto_msgTypes[7]
+	mi := &file_api_manager_v1_manager_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -392,7 +617,7 @@ func (x *GetProbeHistoryReply) String() string {
 func (*GetProbeHistoryReply) ProtoMessage() {}
 
 func (x *GetProbeHistoryReply) ProtoReflect() protoreflect.Message {
-	mi := &file_api_manager_v1_manager_proto_msgTypes[7]
+	mi := &file_api_manager_v1_manager_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -405,7 +630,7 @@ func (x *GetProbeHistoryReply) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetProbeHistoryReply.ProtoReflect.Descriptor instead.
 func (*GetProbeHistoryReply) Descriptor() ([]byte, []int) {
-	return file_api_manager_v1_manager_proto_rawDescGZIP(), []int{7}
+	return file_api_manager_v1_manager_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *GetProbeHistoryReply) GetRecords() []*GetProbeHistoryReply_Record {
@@ -415,20 +640,462 @@ func (x *GetProbeHistoryReply) GetRecords() []*GetProbeHistoryReply_Record {
 	return nil
 }
 
+func (x *GetProbeHistoryReply) GetTotal() int64 {
+	if x != nil {
+		return x.Total
+	}
+	return 0
+}
+
+type CreateAlertRuleRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	TaskId        int64                  `protobuf:"varint,1,opt,name=task_id,json=taskId,proto3" json:"task_id,omitempty"`
+	ConditionType string                 `protobuf:"bytes,2,opt,name=condition_type,json=conditionType,proto3" json:"condition_type,omitempty"` // failure_rate, latency_avg, ssl_expiry
+	Threshold     float64                `protobuf:"fixed64,3,opt,name=threshold,proto3" json:"threshold,omitempty"`
+	ChannelType   string                 `protobuf:"bytes,4,opt,name=channel_type,json=channelType,proto3" json:"channel_type,omitempty"`       // webhook, email
+	ChannelConfig string                 `protobuf:"bytes,5,opt,name=channel_config,json=channelConfig,proto3" json:"channel_config,omitempty"` // JSON 配置
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateAlertRuleRequest) Reset() {
+	*x = CreateAlertRuleRequest{}
+	mi := &file_api_manager_v1_manager_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateAlertRuleRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateAlertRuleRequest) ProtoMessage() {}
+
+func (x *CreateAlertRuleRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_manager_v1_manager_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateAlertRuleRequest.ProtoReflect.Descriptor instead.
+func (*CreateAlertRuleRequest) Descriptor() ([]byte, []int) {
+	return file_api_manager_v1_manager_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *CreateAlertRuleRequest) GetTaskId() int64 {
+	if x != nil {
+		return x.TaskId
+	}
+	return 0
+}
+
+func (x *CreateAlertRuleRequest) GetConditionType() string {
+	if x != nil {
+		return x.ConditionType
+	}
+	return ""
+}
+
+func (x *CreateAlertRuleRequest) GetThreshold() float64 {
+	if x != nil {
+		return x.Threshold
+	}
+	return 0
+}
+
+func (x *CreateAlertRuleRequest) GetChannelType() string {
+	if x != nil {
+		return x.ChannelType
+	}
+	return ""
+}
+
+func (x *CreateAlertRuleRequest) GetChannelConfig() string {
+	if x != nil {
+		return x.ChannelConfig
+	}
+	return ""
+}
+
+type CreateAlertRuleReply struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	Message       string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateAlertRuleReply) Reset() {
+	*x = CreateAlertRuleReply{}
+	mi := &file_api_manager_v1_manager_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateAlertRuleReply) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateAlertRuleReply) ProtoMessage() {}
+
+func (x *CreateAlertRuleReply) ProtoReflect() protoreflect.Message {
+	mi := &file_api_manager_v1_manager_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateAlertRuleReply.ProtoReflect.Descriptor instead.
+func (*CreateAlertRuleReply) Descriptor() ([]byte, []int) {
+	return file_api_manager_v1_manager_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *CreateAlertRuleReply) GetId() int64 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+func (x *CreateAlertRuleReply) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
+}
+
+type UpdateAlertRuleRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	ConditionType string                 `protobuf:"bytes,2,opt,name=condition_type,json=conditionType,proto3" json:"condition_type,omitempty"`
+	Threshold     float64                `protobuf:"fixed64,3,opt,name=threshold,proto3" json:"threshold,omitempty"`
+	ChannelType   string                 `protobuf:"bytes,4,opt,name=channel_type,json=channelType,proto3" json:"channel_type,omitempty"`
+	ChannelConfig string                 `protobuf:"bytes,5,opt,name=channel_config,json=channelConfig,proto3" json:"channel_config,omitempty"`
+	IsEnabled     int32                  `protobuf:"varint,6,opt,name=is_enabled,json=isEnabled,proto3" json:"is_enabled,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateAlertRuleRequest) Reset() {
+	*x = UpdateAlertRuleRequest{}
+	mi := &file_api_manager_v1_manager_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateAlertRuleRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateAlertRuleRequest) ProtoMessage() {}
+
+func (x *UpdateAlertRuleRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_manager_v1_manager_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateAlertRuleRequest.ProtoReflect.Descriptor instead.
+func (*UpdateAlertRuleRequest) Descriptor() ([]byte, []int) {
+	return file_api_manager_v1_manager_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *UpdateAlertRuleRequest) GetId() int64 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+func (x *UpdateAlertRuleRequest) GetConditionType() string {
+	if x != nil {
+		return x.ConditionType
+	}
+	return ""
+}
+
+func (x *UpdateAlertRuleRequest) GetThreshold() float64 {
+	if x != nil {
+		return x.Threshold
+	}
+	return 0
+}
+
+func (x *UpdateAlertRuleRequest) GetChannelType() string {
+	if x != nil {
+		return x.ChannelType
+	}
+	return ""
+}
+
+func (x *UpdateAlertRuleRequest) GetChannelConfig() string {
+	if x != nil {
+		return x.ChannelConfig
+	}
+	return ""
+}
+
+func (x *UpdateAlertRuleRequest) GetIsEnabled() int32 {
+	if x != nil {
+		return x.IsEnabled
+	}
+	return 0
+}
+
+type UpdateAlertRuleReply struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Success       bool                   `protobuf:"varint,1,opt,name=success,proto3" json:"success,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateAlertRuleReply) Reset() {
+	*x = UpdateAlertRuleReply{}
+	mi := &file_api_manager_v1_manager_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateAlertRuleReply) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateAlertRuleReply) ProtoMessage() {}
+
+func (x *UpdateAlertRuleReply) ProtoReflect() protoreflect.Message {
+	mi := &file_api_manager_v1_manager_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateAlertRuleReply.ProtoReflect.Descriptor instead.
+func (*UpdateAlertRuleReply) Descriptor() ([]byte, []int) {
+	return file_api_manager_v1_manager_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *UpdateAlertRuleReply) GetSuccess() bool {
+	if x != nil {
+		return x.Success
+	}
+	return false
+}
+
+type DeleteAlertRuleRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteAlertRuleRequest) Reset() {
+	*x = DeleteAlertRuleRequest{}
+	mi := &file_api_manager_v1_manager_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteAlertRuleRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteAlertRuleRequest) ProtoMessage() {}
+
+func (x *DeleteAlertRuleRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_manager_v1_manager_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteAlertRuleRequest.ProtoReflect.Descriptor instead.
+func (*DeleteAlertRuleRequest) Descriptor() ([]byte, []int) {
+	return file_api_manager_v1_manager_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *DeleteAlertRuleRequest) GetId() int64 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+type DeleteAlertRuleReply struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Success       bool                   `protobuf:"varint,1,opt,name=success,proto3" json:"success,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteAlertRuleReply) Reset() {
+	*x = DeleteAlertRuleReply{}
+	mi := &file_api_manager_v1_manager_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteAlertRuleReply) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteAlertRuleReply) ProtoMessage() {}
+
+func (x *DeleteAlertRuleReply) ProtoReflect() protoreflect.Message {
+	mi := &file_api_manager_v1_manager_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteAlertRuleReply.ProtoReflect.Descriptor instead.
+func (*DeleteAlertRuleReply) Descriptor() ([]byte, []int) {
+	return file_api_manager_v1_manager_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *DeleteAlertRuleReply) GetSuccess() bool {
+	if x != nil {
+		return x.Success
+	}
+	return false
+}
+
+type ListAlertRulesRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	TaskId        int64                  `protobuf:"varint,1,opt,name=task_id,json=taskId,proto3" json:"task_id,omitempty"` // 按任务ID筛选（0=全部）
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListAlertRulesRequest) Reset() {
+	*x = ListAlertRulesRequest{}
+	mi := &file_api_manager_v1_manager_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListAlertRulesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListAlertRulesRequest) ProtoMessage() {}
+
+func (x *ListAlertRulesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_manager_v1_manager_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListAlertRulesRequest.ProtoReflect.Descriptor instead.
+func (*ListAlertRulesRequest) Descriptor() ([]byte, []int) {
+	return file_api_manager_v1_manager_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *ListAlertRulesRequest) GetTaskId() int64 {
+	if x != nil {
+		return x.TaskId
+	}
+	return 0
+}
+
+type ListAlertRulesReply struct {
+	state         protoimpl.MessageState           `protogen:"open.v1"`
+	Rules         []*ListAlertRulesReply_AlertRule `protobuf:"bytes,1,rep,name=rules,proto3" json:"rules,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListAlertRulesReply) Reset() {
+	*x = ListAlertRulesReply{}
+	mi := &file_api_manager_v1_manager_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListAlertRulesReply) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListAlertRulesReply) ProtoMessage() {}
+
+func (x *ListAlertRulesReply) ProtoReflect() protoreflect.Message {
+	mi := &file_api_manager_v1_manager_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListAlertRulesReply.ProtoReflect.Descriptor instead.
+func (*ListAlertRulesReply) Descriptor() ([]byte, []int) {
+	return file_api_manager_v1_manager_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *ListAlertRulesReply) GetRules() []*ListAlertRulesReply_AlertRule {
+	if x != nil {
+		return x.Rules
+	}
+	return nil
+}
+
 type ListTasksReply_Task struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
 	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
 	Url           string                 `protobuf:"bytes,3,opt,name=url,proto3" json:"url,omitempty"`
-	CronSpec      string                 `protobuf:"bytes,4,opt,name=cron_spec,json=cronSpec,proto3" json:"cron_spec,omitempty"`
-	Status        int32                  `protobuf:"varint,5,opt,name=status,proto3" json:"status,omitempty"` // 1=Active, 0=Inactive
+	Method        string                 `protobuf:"bytes,4,opt,name=method,proto3" json:"method,omitempty"`
+	CronSpec      string                 `protobuf:"bytes,5,opt,name=cron_spec,json=cronSpec,proto3" json:"cron_spec,omitempty"`
+	TimeoutSec    int32                  `protobuf:"varint,6,opt,name=timeout_sec,json=timeoutSec,proto3" json:"timeout_sec,omitempty"`
+	Status        int32                  `protobuf:"varint,7,opt,name=status,proto3" json:"status,omitempty"`
+	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ListTasksReply_Task) Reset() {
 	*x = ListTasksReply_Task{}
-	mi := &file_api_manager_v1_manager_proto_msgTypes[8]
+	mi := &file_api_manager_v1_manager_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -440,7 +1107,7 @@ func (x *ListTasksReply_Task) String() string {
 func (*ListTasksReply_Task) ProtoMessage() {}
 
 func (x *ListTasksReply_Task) ProtoReflect() protoreflect.Message {
-	mi := &file_api_manager_v1_manager_proto_msgTypes[8]
+	mi := &file_api_manager_v1_manager_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -453,7 +1120,7 @@ func (x *ListTasksReply_Task) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListTasksReply_Task.ProtoReflect.Descriptor instead.
 func (*ListTasksReply_Task) Descriptor() ([]byte, []int) {
-	return file_api_manager_v1_manager_proto_rawDescGZIP(), []int{5, 0}
+	return file_api_manager_v1_manager_proto_rawDescGZIP(), []int{7, 0}
 }
 
 func (x *ListTasksReply_Task) GetId() int64 {
@@ -477,11 +1144,25 @@ func (x *ListTasksReply_Task) GetUrl() string {
 	return ""
 }
 
+func (x *ListTasksReply_Task) GetMethod() string {
+	if x != nil {
+		return x.Method
+	}
+	return ""
+}
+
 func (x *ListTasksReply_Task) GetCronSpec() string {
 	if x != nil {
 		return x.CronSpec
 	}
 	return ""
+}
+
+func (x *ListTasksReply_Task) GetTimeoutSec() int32 {
+	if x != nil {
+		return x.TimeoutSec
+	}
+	return 0
 }
 
 func (x *ListTasksReply_Task) GetStatus() int32 {
@@ -491,20 +1172,31 @@ func (x *ListTasksReply_Task) GetStatus() int32 {
 	return 0
 }
 
+func (x *ListTasksReply_Task) GetCreatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return nil
+}
+
 type GetProbeHistoryReply_Record struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
-	StatusCode    int32                  `protobuf:"varint,2,opt,name=status_code,json=statusCode,proto3" json:"status_code,omitempty"`
-	LatencyMs     int64                  `protobuf:"varint,3,opt,name=latency_ms,json=latencyMs,proto3" json:"latency_ms,omitempty"`
-	ErrorMsg      string                 `protobuf:"bytes,4,opt,name=error_msg,json=errorMsg,proto3" json:"error_msg,omitempty"`
-	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	TaskId        int64                  `protobuf:"varint,2,opt,name=task_id,json=taskId,proto3" json:"task_id,omitempty"`
+	TaskName      string                 `protobuf:"bytes,3,opt,name=task_name,json=taskName,proto3" json:"task_name,omitempty"`
+	StatusCode    int32                  `protobuf:"varint,4,opt,name=status_code,json=statusCode,proto3" json:"status_code,omitempty"`
+	LatencyMs     int64                  `protobuf:"varint,5,opt,name=latency_ms,json=latencyMs,proto3" json:"latency_ms,omitempty"`
+	ErrorMsg      string                 `protobuf:"bytes,6,opt,name=error_msg,json=errorMsg,proto3" json:"error_msg,omitempty"`
+	IsSuccess     int32                  `protobuf:"varint,7,opt,name=is_success,json=isSuccess,proto3" json:"is_success,omitempty"`
+	TraceDetails  string                 `protobuf:"bytes,8,opt,name=trace_details,json=traceDetails,proto3" json:"trace_details,omitempty"`
+	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *GetProbeHistoryReply_Record) Reset() {
 	*x = GetProbeHistoryReply_Record{}
-	mi := &file_api_manager_v1_manager_proto_msgTypes[9]
+	mi := &file_api_manager_v1_manager_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -516,7 +1208,7 @@ func (x *GetProbeHistoryReply_Record) String() string {
 func (*GetProbeHistoryReply_Record) ProtoMessage() {}
 
 func (x *GetProbeHistoryReply_Record) ProtoReflect() protoreflect.Message {
-	mi := &file_api_manager_v1_manager_proto_msgTypes[9]
+	mi := &file_api_manager_v1_manager_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -529,7 +1221,7 @@ func (x *GetProbeHistoryReply_Record) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetProbeHistoryReply_Record.ProtoReflect.Descriptor instead.
 func (*GetProbeHistoryReply_Record) Descriptor() ([]byte, []int) {
-	return file_api_manager_v1_manager_proto_rawDescGZIP(), []int{7, 0}
+	return file_api_manager_v1_manager_proto_rawDescGZIP(), []int{9, 0}
 }
 
 func (x *GetProbeHistoryReply_Record) GetId() int64 {
@@ -537,6 +1229,20 @@ func (x *GetProbeHistoryReply_Record) GetId() int64 {
 		return x.Id
 	}
 	return 0
+}
+
+func (x *GetProbeHistoryReply_Record) GetTaskId() int64 {
+	if x != nil {
+		return x.TaskId
+	}
+	return 0
+}
+
+func (x *GetProbeHistoryReply_Record) GetTaskName() string {
+	if x != nil {
+		return x.TaskName
+	}
+	return ""
 }
 
 func (x *GetProbeHistoryReply_Record) GetStatusCode() int32 {
@@ -560,11 +1266,117 @@ func (x *GetProbeHistoryReply_Record) GetErrorMsg() string {
 	return ""
 }
 
+func (x *GetProbeHistoryReply_Record) GetIsSuccess() int32 {
+	if x != nil {
+		return x.IsSuccess
+	}
+	return 0
+}
+
+func (x *GetProbeHistoryReply_Record) GetTraceDetails() string {
+	if x != nil {
+		return x.TraceDetails
+	}
+	return ""
+}
+
 func (x *GetProbeHistoryReply_Record) GetCreatedAt() *timestamppb.Timestamp {
 	if x != nil {
 		return x.CreatedAt
 	}
 	return nil
+}
+
+type ListAlertRulesReply_AlertRule struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	TaskId        int64                  `protobuf:"varint,2,opt,name=task_id,json=taskId,proto3" json:"task_id,omitempty"`
+	ConditionType string                 `protobuf:"bytes,3,opt,name=condition_type,json=conditionType,proto3" json:"condition_type,omitempty"`
+	Threshold     float64                `protobuf:"fixed64,4,opt,name=threshold,proto3" json:"threshold,omitempty"`
+	ChannelType   string                 `protobuf:"bytes,5,opt,name=channel_type,json=channelType,proto3" json:"channel_type,omitempty"`
+	ChannelConfig string                 `protobuf:"bytes,6,opt,name=channel_config,json=channelConfig,proto3" json:"channel_config,omitempty"`
+	IsEnabled     int32                  `protobuf:"varint,7,opt,name=is_enabled,json=isEnabled,proto3" json:"is_enabled,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListAlertRulesReply_AlertRule) Reset() {
+	*x = ListAlertRulesReply_AlertRule{}
+	mi := &file_api_manager_v1_manager_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListAlertRulesReply_AlertRule) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListAlertRulesReply_AlertRule) ProtoMessage() {}
+
+func (x *ListAlertRulesReply_AlertRule) ProtoReflect() protoreflect.Message {
+	mi := &file_api_manager_v1_manager_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListAlertRulesReply_AlertRule.ProtoReflect.Descriptor instead.
+func (*ListAlertRulesReply_AlertRule) Descriptor() ([]byte, []int) {
+	return file_api_manager_v1_manager_proto_rawDescGZIP(), []int{17, 0}
+}
+
+func (x *ListAlertRulesReply_AlertRule) GetId() int64 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+func (x *ListAlertRulesReply_AlertRule) GetTaskId() int64 {
+	if x != nil {
+		return x.TaskId
+	}
+	return 0
+}
+
+func (x *ListAlertRulesReply_AlertRule) GetConditionType() string {
+	if x != nil {
+		return x.ConditionType
+	}
+	return ""
+}
+
+func (x *ListAlertRulesReply_AlertRule) GetThreshold() float64 {
+	if x != nil {
+		return x.Threshold
+	}
+	return 0
+}
+
+func (x *ListAlertRulesReply_AlertRule) GetChannelType() string {
+	if x != nil {
+		return x.ChannelType
+	}
+	return ""
+}
+
+func (x *ListAlertRulesReply_AlertRule) GetChannelConfig() string {
+	if x != nil {
+		return x.ChannelConfig
+	}
+	return ""
+}
+
+func (x *ListAlertRulesReply_AlertRule) GetIsEnabled() int32 {
+	if x != nil {
+		return x.IsEnabled
+	}
+	return 0
 }
 
 var File_api_manager_v1_manager_proto protoreflect.FileDescriptor
@@ -582,40 +1394,116 @@ const file_api_manager_v1_manager_proto_rawDesc = "" +
 	"timeoutSec\";\n" +
 	"\x0fCreateTaskReply\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x18\n" +
-	"\amessage\x18\x02 \x01(\tR\amessage\"#\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage\"\xdc\x01\n" +
+	"\x11UpdateTaskRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12\x10\n" +
+	"\x03url\x18\x03 \x01(\tR\x03url\x12\x16\n" +
+	"\x06method\x18\x04 \x01(\tR\x06method\x12\x1b\n" +
+	"\tcron_spec\x18\x05 \x01(\tR\bcronSpec\x12#\n" +
+	"\rkeyword_check\x18\x06 \x01(\tR\fkeywordCheck\x12\x1f\n" +
+	"\vtimeout_sec\x18\a \x01(\x05R\n" +
+	"timeoutSec\x12\x16\n" +
+	"\x06status\x18\b \x01(\x05R\x06status\"+\n" +
+	"\x0fUpdateTaskReply\x12\x18\n" +
+	"\asuccess\x18\x01 \x01(\bR\asuccess\"#\n" +
 	"\x11DeleteTaskRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\"+\n" +
 	"\x0fDeleteTaskReply\x12\x18\n" +
-	"\asuccess\x18\x01 \x01(\bR\asuccess\"\x12\n" +
-	"\x10ListTasksRequest\"\xbe\x01\n" +
+	"\asuccess\x18\x01 \x01(\bR\asuccess\"o\n" +
+	"\x10ListTasksRequest\x12\x12\n" +
+	"\x04page\x18\x01 \x01(\x05R\x04page\x12\x1b\n" +
+	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x12\n" +
+	"\x04name\x18\x03 \x01(\tR\x04name\x12\x16\n" +
+	"\x06status\x18\x04 \x01(\x05R\x06status\"\xc9\x02\n" +
 	"\x0eListTasksReply\x129\n" +
-	"\x05tasks\x18\x01 \x03(\v2#.api.manager.v1.ListTasksReply.TaskR\x05tasks\x1aq\n" +
+	"\x05tasks\x18\x01 \x03(\v2#.api.manager.v1.ListTasksReply.TaskR\x05tasks\x12\x14\n" +
+	"\x05total\x18\x02 \x01(\x03R\x05total\x1a\xe5\x01\n" +
 	"\x04Task\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x10\n" +
-	"\x03url\x18\x03 \x01(\tR\x03url\x12\x1b\n" +
-	"\tcron_spec\x18\x04 \x01(\tR\bcronSpec\x12\x16\n" +
-	"\x06status\x18\x05 \x01(\x05R\x06status\"1\n" +
+	"\x03url\x18\x03 \x01(\tR\x03url\x12\x16\n" +
+	"\x06method\x18\x04 \x01(\tR\x06method\x12\x1b\n" +
+	"\tcron_spec\x18\x05 \x01(\tR\bcronSpec\x12\x1f\n" +
+	"\vtimeout_sec\x18\x06 \x01(\x05R\n" +
+	"timeoutSec\x12\x16\n" +
+	"\x06status\x18\a \x01(\x05R\x06status\x129\n" +
+	"\n" +
+	"created_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\"\xec\x01\n" +
 	"\x16GetProbeHistoryRequest\x12\x17\n" +
-	"\atask_id\x18\x01 \x01(\x03R\x06taskId\"\x90\x02\n" +
+	"\atask_id\x18\x01 \x01(\x03R\x06taskId\x12\x16\n" +
+	"\x06status\x18\x02 \x01(\x05R\x06status\x12\x12\n" +
+	"\x04page\x18\x03 \x01(\x05R\x04page\x12\x1b\n" +
+	"\tpage_size\x18\x04 \x01(\x05R\bpageSize\x129\n" +
+	"\n" +
+	"start_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\tstartTime\x125\n" +
+	"\bend_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\aendTime\"\xa0\x03\n" +
 	"\x14GetProbeHistoryReply\x12E\n" +
-	"\arecords\x18\x01 \x03(\v2+.api.manager.v1.GetProbeHistoryReply.RecordR\arecords\x1a\xb0\x01\n" +
+	"\arecords\x18\x01 \x03(\v2+.api.manager.v1.GetProbeHistoryReply.RecordR\arecords\x12\x14\n" +
+	"\x05total\x18\x02 \x01(\x03R\x05total\x1a\xaa\x02\n" +
 	"\x06Record\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x1f\n" +
-	"\vstatus_code\x18\x02 \x01(\x05R\n" +
+	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x17\n" +
+	"\atask_id\x18\x02 \x01(\x03R\x06taskId\x12\x1b\n" +
+	"\ttask_name\x18\x03 \x01(\tR\btaskName\x12\x1f\n" +
+	"\vstatus_code\x18\x04 \x01(\x05R\n" +
 	"statusCode\x12\x1d\n" +
 	"\n" +
-	"latency_ms\x18\x03 \x01(\x03R\tlatencyMs\x12\x1b\n" +
-	"\terror_msg\x18\x04 \x01(\tR\berrorMsg\x129\n" +
+	"latency_ms\x18\x05 \x01(\x03R\tlatencyMs\x12\x1b\n" +
+	"\terror_msg\x18\x06 \x01(\tR\berrorMsg\x12\x1d\n" +
 	"\n" +
-	"created_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt2\xda\x03\n" +
+	"is_success\x18\a \x01(\x05R\tisSuccess\x12#\n" +
+	"\rtrace_details\x18\b \x01(\tR\ftraceDetails\x129\n" +
+	"\n" +
+	"created_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\"\xc0\x01\n" +
+	"\x16CreateAlertRuleRequest\x12\x17\n" +
+	"\atask_id\x18\x01 \x01(\x03R\x06taskId\x12%\n" +
+	"\x0econdition_type\x18\x02 \x01(\tR\rconditionType\x12\x1c\n" +
+	"\tthreshold\x18\x03 \x01(\x01R\tthreshold\x12!\n" +
+	"\fchannel_type\x18\x04 \x01(\tR\vchannelType\x12%\n" +
+	"\x0echannel_config\x18\x05 \x01(\tR\rchannelConfig\"@\n" +
+	"\x14CreateAlertRuleReply\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x18\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage\"\xd6\x01\n" +
+	"\x16UpdateAlertRuleRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\x03R\x02id\x12%\n" +
+	"\x0econdition_type\x18\x02 \x01(\tR\rconditionType\x12\x1c\n" +
+	"\tthreshold\x18\x03 \x01(\x01R\tthreshold\x12!\n" +
+	"\fchannel_type\x18\x04 \x01(\tR\vchannelType\x12%\n" +
+	"\x0echannel_config\x18\x05 \x01(\tR\rchannelConfig\x12\x1d\n" +
+	"\n" +
+	"is_enabled\x18\x06 \x01(\x05R\tisEnabled\"0\n" +
+	"\x14UpdateAlertRuleReply\x12\x18\n" +
+	"\asuccess\x18\x01 \x01(\bR\asuccess\"(\n" +
+	"\x16DeleteAlertRuleRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\x03R\x02id\"0\n" +
+	"\x14DeleteAlertRuleReply\x12\x18\n" +
+	"\asuccess\x18\x01 \x01(\bR\asuccess\"0\n" +
+	"\x15ListAlertRulesRequest\x12\x17\n" +
+	"\atask_id\x18\x01 \x01(\x03R\x06taskId\"\xbf\x02\n" +
+	"\x13ListAlertRulesReply\x12C\n" +
+	"\x05rules\x18\x01 \x03(\v2-.api.manager.v1.ListAlertRulesReply.AlertRuleR\x05rules\x1a\xe2\x01\n" +
+	"\tAlertRule\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x17\n" +
+	"\atask_id\x18\x02 \x01(\x03R\x06taskId\x12%\n" +
+	"\x0econdition_type\x18\x03 \x01(\tR\rconditionType\x12\x1c\n" +
+	"\tthreshold\x18\x04 \x01(\x01R\tthreshold\x12!\n" +
+	"\fchannel_type\x18\x05 \x01(\tR\vchannelType\x12%\n" +
+	"\x0echannel_config\x18\x06 \x01(\tR\rchannelConfig\x12\x1d\n" +
+	"\n" +
+	"is_enabled\x18\a \x01(\x05R\tisEnabled2\xe7\b\n" +
 	"\x0eManagerService\x12n\n" +
 	"\n" +
-	"CreateTask\x12!.api.manager.v1.CreateTaskRequest\x1a\x1f.api.manager.v1.CreateTaskReply\"\x1c\x82\xd3\xe4\x93\x02\x16:\x01*\"\x11/manager/v1/tasks\x12p\n" +
+	"CreateTask\x12!.api.manager.v1.CreateTaskRequest\x1a\x1f.api.manager.v1.CreateTaskReply\"\x1c\x82\xd3\xe4\x93\x02\x16:\x01*\"\x11/manager/v1/tasks\x12s\n" +
+	"\n" +
+	"UpdateTask\x12!.api.manager.v1.UpdateTaskRequest\x1a\x1f.api.manager.v1.UpdateTaskReply\"!\x82\xd3\xe4\x93\x02\x1b:\x01*\x1a\x16/manager/v1/tasks/{id}\x12p\n" +
 	"\n" +
 	"DeleteTask\x12!.api.manager.v1.DeleteTaskRequest\x1a\x1f.api.manager.v1.DeleteTaskReply\"\x1e\x82\xd3\xe4\x93\x02\x18*\x16/manager/v1/tasks/{id}\x12h\n" +
 	"\tListTasks\x12 .api.manager.v1.ListTasksRequest\x1a\x1e.api.manager.v1.ListTasksReply\"\x19\x82\xd3\xe4\x93\x02\x13\x12\x11/manager/v1/tasks\x12|\n" +
-	"\x0fGetProbeHistory\x12&.api.manager.v1.GetProbeHistoryRequest\x1a$.api.manager.v1.GetProbeHistoryReply\"\x1b\x82\xd3\xe4\x93\x02\x15\x12\x13/manager/v1/historyB+Z)kratos-probe-controller/api/manager/v1;v1b\x06proto3"
+	"\x0fGetProbeHistory\x12&.api.manager.v1.GetProbeHistoryRequest\x1a$.api.manager.v1.GetProbeHistoryReply\"\x1b\x82\xd3\xe4\x93\x02\x15\x12\x13/manager/v1/history\x12\x83\x01\n" +
+	"\x0fCreateAlertRule\x12&.api.manager.v1.CreateAlertRuleRequest\x1a$.api.manager.v1.CreateAlertRuleReply\"\"\x82\xd3\xe4\x93\x02\x1c:\x01*\"\x17/manager/v1/alert-rules\x12\x88\x01\n" +
+	"\x0fUpdateAlertRule\x12&.api.manager.v1.UpdateAlertRuleRequest\x1a$.api.manager.v1.UpdateAlertRuleReply\"'\x82\xd3\xe4\x93\x02!:\x01*\x1a\x1c/manager/v1/alert-rules/{id}\x12\x85\x01\n" +
+	"\x0fDeleteAlertRule\x12&.api.manager.v1.DeleteAlertRuleRequest\x1a$.api.manager.v1.DeleteAlertRuleReply\"$\x82\xd3\xe4\x93\x02\x1e*\x1c/manager/v1/alert-rules/{id}\x12}\n" +
+	"\x0eListAlertRules\x12%.api.manager.v1.ListAlertRulesRequest\x1a#.api.manager.v1.ListAlertRulesReply\"\x1f\x82\xd3\xe4\x93\x02\x19\x12\x17/manager/v1/alert-rulesB+Z)kratos-probe-controller/api/manager/v1;v1b\x06proto3"
 
 var (
 	file_api_manager_v1_manager_proto_rawDescOnce sync.Once
@@ -629,37 +1517,62 @@ func file_api_manager_v1_manager_proto_rawDescGZIP() []byte {
 	return file_api_manager_v1_manager_proto_rawDescData
 }
 
-var file_api_manager_v1_manager_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
+var file_api_manager_v1_manager_proto_msgTypes = make([]protoimpl.MessageInfo, 21)
 var file_api_manager_v1_manager_proto_goTypes = []any{
-	(*CreateTaskRequest)(nil),           // 0: api.manager.v1.CreateTaskRequest
-	(*CreateTaskReply)(nil),             // 1: api.manager.v1.CreateTaskReply
-	(*DeleteTaskRequest)(nil),           // 2: api.manager.v1.DeleteTaskRequest
-	(*DeleteTaskReply)(nil),             // 3: api.manager.v1.DeleteTaskReply
-	(*ListTasksRequest)(nil),            // 4: api.manager.v1.ListTasksRequest
-	(*ListTasksReply)(nil),              // 5: api.manager.v1.ListTasksReply
-	(*GetProbeHistoryRequest)(nil),      // 6: api.manager.v1.GetProbeHistoryRequest
-	(*GetProbeHistoryReply)(nil),        // 7: api.manager.v1.GetProbeHistoryReply
-	(*ListTasksReply_Task)(nil),         // 8: api.manager.v1.ListTasksReply.Task
-	(*GetProbeHistoryReply_Record)(nil), // 9: api.manager.v1.GetProbeHistoryReply.Record
-	(*timestamppb.Timestamp)(nil),       // 10: google.protobuf.Timestamp
+	(*CreateTaskRequest)(nil),             // 0: api.manager.v1.CreateTaskRequest
+	(*CreateTaskReply)(nil),               // 1: api.manager.v1.CreateTaskReply
+	(*UpdateTaskRequest)(nil),             // 2: api.manager.v1.UpdateTaskRequest
+	(*UpdateTaskReply)(nil),               // 3: api.manager.v1.UpdateTaskReply
+	(*DeleteTaskRequest)(nil),             // 4: api.manager.v1.DeleteTaskRequest
+	(*DeleteTaskReply)(nil),               // 5: api.manager.v1.DeleteTaskReply
+	(*ListTasksRequest)(nil),              // 6: api.manager.v1.ListTasksRequest
+	(*ListTasksReply)(nil),                // 7: api.manager.v1.ListTasksReply
+	(*GetProbeHistoryRequest)(nil),        // 8: api.manager.v1.GetProbeHistoryRequest
+	(*GetProbeHistoryReply)(nil),          // 9: api.manager.v1.GetProbeHistoryReply
+	(*CreateAlertRuleRequest)(nil),        // 10: api.manager.v1.CreateAlertRuleRequest
+	(*CreateAlertRuleReply)(nil),          // 11: api.manager.v1.CreateAlertRuleReply
+	(*UpdateAlertRuleRequest)(nil),        // 12: api.manager.v1.UpdateAlertRuleRequest
+	(*UpdateAlertRuleReply)(nil),          // 13: api.manager.v1.UpdateAlertRuleReply
+	(*DeleteAlertRuleRequest)(nil),        // 14: api.manager.v1.DeleteAlertRuleRequest
+	(*DeleteAlertRuleReply)(nil),          // 15: api.manager.v1.DeleteAlertRuleReply
+	(*ListAlertRulesRequest)(nil),         // 16: api.manager.v1.ListAlertRulesRequest
+	(*ListAlertRulesReply)(nil),           // 17: api.manager.v1.ListAlertRulesReply
+	(*ListTasksReply_Task)(nil),           // 18: api.manager.v1.ListTasksReply.Task
+	(*GetProbeHistoryReply_Record)(nil),   // 19: api.manager.v1.GetProbeHistoryReply.Record
+	(*ListAlertRulesReply_AlertRule)(nil), // 20: api.manager.v1.ListAlertRulesReply.AlertRule
+	(*timestamppb.Timestamp)(nil),         // 21: google.protobuf.Timestamp
 }
 var file_api_manager_v1_manager_proto_depIdxs = []int32{
-	8,  // 0: api.manager.v1.ListTasksReply.tasks:type_name -> api.manager.v1.ListTasksReply.Task
-	9,  // 1: api.manager.v1.GetProbeHistoryReply.records:type_name -> api.manager.v1.GetProbeHistoryReply.Record
-	10, // 2: api.manager.v1.GetProbeHistoryReply.Record.created_at:type_name -> google.protobuf.Timestamp
-	0,  // 3: api.manager.v1.ManagerService.CreateTask:input_type -> api.manager.v1.CreateTaskRequest
-	2,  // 4: api.manager.v1.ManagerService.DeleteTask:input_type -> api.manager.v1.DeleteTaskRequest
-	4,  // 5: api.manager.v1.ManagerService.ListTasks:input_type -> api.manager.v1.ListTasksRequest
-	6,  // 6: api.manager.v1.ManagerService.GetProbeHistory:input_type -> api.manager.v1.GetProbeHistoryRequest
-	1,  // 7: api.manager.v1.ManagerService.CreateTask:output_type -> api.manager.v1.CreateTaskReply
-	3,  // 8: api.manager.v1.ManagerService.DeleteTask:output_type -> api.manager.v1.DeleteTaskReply
-	5,  // 9: api.manager.v1.ManagerService.ListTasks:output_type -> api.manager.v1.ListTasksReply
-	7,  // 10: api.manager.v1.ManagerService.GetProbeHistory:output_type -> api.manager.v1.GetProbeHistoryReply
-	7,  // [7:11] is the sub-list for method output_type
-	3,  // [3:7] is the sub-list for method input_type
-	3,  // [3:3] is the sub-list for extension type_name
-	3,  // [3:3] is the sub-list for extension extendee
-	0,  // [0:3] is the sub-list for field type_name
+	18, // 0: api.manager.v1.ListTasksReply.tasks:type_name -> api.manager.v1.ListTasksReply.Task
+	21, // 1: api.manager.v1.GetProbeHistoryRequest.start_time:type_name -> google.protobuf.Timestamp
+	21, // 2: api.manager.v1.GetProbeHistoryRequest.end_time:type_name -> google.protobuf.Timestamp
+	19, // 3: api.manager.v1.GetProbeHistoryReply.records:type_name -> api.manager.v1.GetProbeHistoryReply.Record
+	20, // 4: api.manager.v1.ListAlertRulesReply.rules:type_name -> api.manager.v1.ListAlertRulesReply.AlertRule
+	21, // 5: api.manager.v1.ListTasksReply.Task.created_at:type_name -> google.protobuf.Timestamp
+	21, // 6: api.manager.v1.GetProbeHistoryReply.Record.created_at:type_name -> google.protobuf.Timestamp
+	0,  // 7: api.manager.v1.ManagerService.CreateTask:input_type -> api.manager.v1.CreateTaskRequest
+	2,  // 8: api.manager.v1.ManagerService.UpdateTask:input_type -> api.manager.v1.UpdateTaskRequest
+	4,  // 9: api.manager.v1.ManagerService.DeleteTask:input_type -> api.manager.v1.DeleteTaskRequest
+	6,  // 10: api.manager.v1.ManagerService.ListTasks:input_type -> api.manager.v1.ListTasksRequest
+	8,  // 11: api.manager.v1.ManagerService.GetProbeHistory:input_type -> api.manager.v1.GetProbeHistoryRequest
+	10, // 12: api.manager.v1.ManagerService.CreateAlertRule:input_type -> api.manager.v1.CreateAlertRuleRequest
+	12, // 13: api.manager.v1.ManagerService.UpdateAlertRule:input_type -> api.manager.v1.UpdateAlertRuleRequest
+	14, // 14: api.manager.v1.ManagerService.DeleteAlertRule:input_type -> api.manager.v1.DeleteAlertRuleRequest
+	16, // 15: api.manager.v1.ManagerService.ListAlertRules:input_type -> api.manager.v1.ListAlertRulesRequest
+	1,  // 16: api.manager.v1.ManagerService.CreateTask:output_type -> api.manager.v1.CreateTaskReply
+	3,  // 17: api.manager.v1.ManagerService.UpdateTask:output_type -> api.manager.v1.UpdateTaskReply
+	5,  // 18: api.manager.v1.ManagerService.DeleteTask:output_type -> api.manager.v1.DeleteTaskReply
+	7,  // 19: api.manager.v1.ManagerService.ListTasks:output_type -> api.manager.v1.ListTasksReply
+	9,  // 20: api.manager.v1.ManagerService.GetProbeHistory:output_type -> api.manager.v1.GetProbeHistoryReply
+	11, // 21: api.manager.v1.ManagerService.CreateAlertRule:output_type -> api.manager.v1.CreateAlertRuleReply
+	13, // 22: api.manager.v1.ManagerService.UpdateAlertRule:output_type -> api.manager.v1.UpdateAlertRuleReply
+	15, // 23: api.manager.v1.ManagerService.DeleteAlertRule:output_type -> api.manager.v1.DeleteAlertRuleReply
+	17, // 24: api.manager.v1.ManagerService.ListAlertRules:output_type -> api.manager.v1.ListAlertRulesReply
+	16, // [16:25] is the sub-list for method output_type
+	7,  // [7:16] is the sub-list for method input_type
+	7,  // [7:7] is the sub-list for extension type_name
+	7,  // [7:7] is the sub-list for extension extendee
+	0,  // [0:7] is the sub-list for field type_name
 }
 
 func init() { file_api_manager_v1_manager_proto_init() }
@@ -673,7 +1586,7 @@ func file_api_manager_v1_manager_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_api_manager_v1_manager_proto_rawDesc), len(file_api_manager_v1_manager_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   10,
+			NumMessages:   21,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

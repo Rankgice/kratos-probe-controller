@@ -20,9 +20,14 @@ const _ = grpc.SupportPackageIsVersion9
 
 const (
 	ManagerService_CreateTask_FullMethodName      = "/api.manager.v1.ManagerService/CreateTask"
+	ManagerService_UpdateTask_FullMethodName      = "/api.manager.v1.ManagerService/UpdateTask"
 	ManagerService_DeleteTask_FullMethodName      = "/api.manager.v1.ManagerService/DeleteTask"
 	ManagerService_ListTasks_FullMethodName       = "/api.manager.v1.ManagerService/ListTasks"
 	ManagerService_GetProbeHistory_FullMethodName = "/api.manager.v1.ManagerService/GetProbeHistory"
+	ManagerService_CreateAlertRule_FullMethodName = "/api.manager.v1.ManagerService/CreateAlertRule"
+	ManagerService_UpdateAlertRule_FullMethodName = "/api.manager.v1.ManagerService/UpdateAlertRule"
+	ManagerService_DeleteAlertRule_FullMethodName = "/api.manager.v1.ManagerService/DeleteAlertRule"
+	ManagerService_ListAlertRules_FullMethodName  = "/api.manager.v1.ManagerService/ListAlertRules"
 )
 
 // ManagerServiceClient is the client API for ManagerService service.
@@ -31,12 +36,22 @@ const (
 type ManagerServiceClient interface {
 	// 创建探测任务
 	CreateTask(ctx context.Context, in *CreateTaskRequest, opts ...grpc.CallOption) (*CreateTaskReply, error)
-	// 删除探测任务
+	// 更新探测任务
+	UpdateTask(ctx context.Context, in *UpdateTaskRequest, opts ...grpc.CallOption) (*UpdateTaskReply, error)
+	// 删除探测任务（同时删除关联的告警规则和日志）
 	DeleteTask(ctx context.Context, in *DeleteTaskRequest, opts ...grpc.CallOption) (*DeleteTaskReply, error)
-	// 获取任务列表
+	// 获取任务列表（支持分页和筛选）
 	ListTasks(ctx context.Context, in *ListTasksRequest, opts ...grpc.CallOption) (*ListTasksReply, error)
-	// 获取探测历史数据
+	// 获取探测历史数据（支持分页和筛选）
 	GetProbeHistory(ctx context.Context, in *GetProbeHistoryRequest, opts ...grpc.CallOption) (*GetProbeHistoryReply, error)
+	// 创建告警规则
+	CreateAlertRule(ctx context.Context, in *CreateAlertRuleRequest, opts ...grpc.CallOption) (*CreateAlertRuleReply, error)
+	// 更新告警规则
+	UpdateAlertRule(ctx context.Context, in *UpdateAlertRuleRequest, opts ...grpc.CallOption) (*UpdateAlertRuleReply, error)
+	// 删除告警规则
+	DeleteAlertRule(ctx context.Context, in *DeleteAlertRuleRequest, opts ...grpc.CallOption) (*DeleteAlertRuleReply, error)
+	// 获取告警规则列表
+	ListAlertRules(ctx context.Context, in *ListAlertRulesRequest, opts ...grpc.CallOption) (*ListAlertRulesReply, error)
 }
 
 type managerServiceClient struct {
@@ -51,6 +66,16 @@ func (c *managerServiceClient) CreateTask(ctx context.Context, in *CreateTaskReq
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(CreateTaskReply)
 	err := c.cc.Invoke(ctx, ManagerService_CreateTask_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *managerServiceClient) UpdateTask(ctx context.Context, in *UpdateTaskRequest, opts ...grpc.CallOption) (*UpdateTaskReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UpdateTaskReply)
+	err := c.cc.Invoke(ctx, ManagerService_UpdateTask_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -87,18 +112,68 @@ func (c *managerServiceClient) GetProbeHistory(ctx context.Context, in *GetProbe
 	return out, nil
 }
 
+func (c *managerServiceClient) CreateAlertRule(ctx context.Context, in *CreateAlertRuleRequest, opts ...grpc.CallOption) (*CreateAlertRuleReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CreateAlertRuleReply)
+	err := c.cc.Invoke(ctx, ManagerService_CreateAlertRule_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *managerServiceClient) UpdateAlertRule(ctx context.Context, in *UpdateAlertRuleRequest, opts ...grpc.CallOption) (*UpdateAlertRuleReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UpdateAlertRuleReply)
+	err := c.cc.Invoke(ctx, ManagerService_UpdateAlertRule_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *managerServiceClient) DeleteAlertRule(ctx context.Context, in *DeleteAlertRuleRequest, opts ...grpc.CallOption) (*DeleteAlertRuleReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DeleteAlertRuleReply)
+	err := c.cc.Invoke(ctx, ManagerService_DeleteAlertRule_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *managerServiceClient) ListAlertRules(ctx context.Context, in *ListAlertRulesRequest, opts ...grpc.CallOption) (*ListAlertRulesReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListAlertRulesReply)
+	err := c.cc.Invoke(ctx, ManagerService_ListAlertRules_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // ManagerServiceServer is the server API for ManagerService service.
 // All implementations must embed UnimplementedManagerServiceServer
 // for forward compatibility.
 type ManagerServiceServer interface {
 	// 创建探测任务
 	CreateTask(context.Context, *CreateTaskRequest) (*CreateTaskReply, error)
-	// 删除探测任务
+	// 更新探测任务
+	UpdateTask(context.Context, *UpdateTaskRequest) (*UpdateTaskReply, error)
+	// 删除探测任务（同时删除关联的告警规则和日志）
 	DeleteTask(context.Context, *DeleteTaskRequest) (*DeleteTaskReply, error)
-	// 获取任务列表
+	// 获取任务列表（支持分页和筛选）
 	ListTasks(context.Context, *ListTasksRequest) (*ListTasksReply, error)
-	// 获取探测历史数据
+	// 获取探测历史数据（支持分页和筛选）
 	GetProbeHistory(context.Context, *GetProbeHistoryRequest) (*GetProbeHistoryReply, error)
+	// 创建告警规则
+	CreateAlertRule(context.Context, *CreateAlertRuleRequest) (*CreateAlertRuleReply, error)
+	// 更新告警规则
+	UpdateAlertRule(context.Context, *UpdateAlertRuleRequest) (*UpdateAlertRuleReply, error)
+	// 删除告警规则
+	DeleteAlertRule(context.Context, *DeleteAlertRuleRequest) (*DeleteAlertRuleReply, error)
+	// 获取告警规则列表
+	ListAlertRules(context.Context, *ListAlertRulesRequest) (*ListAlertRulesReply, error)
 	mustEmbedUnimplementedManagerServiceServer()
 }
 
@@ -112,6 +187,9 @@ type UnimplementedManagerServiceServer struct{}
 func (UnimplementedManagerServiceServer) CreateTask(context.Context, *CreateTaskRequest) (*CreateTaskReply, error) {
 	return nil, status.Error(codes.Unimplemented, "method CreateTask not implemented")
 }
+func (UnimplementedManagerServiceServer) UpdateTask(context.Context, *UpdateTaskRequest) (*UpdateTaskReply, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateTask not implemented")
+}
 func (UnimplementedManagerServiceServer) DeleteTask(context.Context, *DeleteTaskRequest) (*DeleteTaskReply, error) {
 	return nil, status.Error(codes.Unimplemented, "method DeleteTask not implemented")
 }
@@ -120,6 +198,18 @@ func (UnimplementedManagerServiceServer) ListTasks(context.Context, *ListTasksRe
 }
 func (UnimplementedManagerServiceServer) GetProbeHistory(context.Context, *GetProbeHistoryRequest) (*GetProbeHistoryReply, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetProbeHistory not implemented")
+}
+func (UnimplementedManagerServiceServer) CreateAlertRule(context.Context, *CreateAlertRuleRequest) (*CreateAlertRuleReply, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateAlertRule not implemented")
+}
+func (UnimplementedManagerServiceServer) UpdateAlertRule(context.Context, *UpdateAlertRuleRequest) (*UpdateAlertRuleReply, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateAlertRule not implemented")
+}
+func (UnimplementedManagerServiceServer) DeleteAlertRule(context.Context, *DeleteAlertRuleRequest) (*DeleteAlertRuleReply, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeleteAlertRule not implemented")
+}
+func (UnimplementedManagerServiceServer) ListAlertRules(context.Context, *ListAlertRulesRequest) (*ListAlertRulesReply, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListAlertRules not implemented")
 }
 func (UnimplementedManagerServiceServer) mustEmbedUnimplementedManagerServiceServer() {}
 func (UnimplementedManagerServiceServer) testEmbeddedByValue()                        {}
@@ -156,6 +246,24 @@ func _ManagerService_CreateTask_Handler(srv interface{}, ctx context.Context, de
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(ManagerServiceServer).CreateTask(ctx, req.(*CreateTaskRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ManagerService_UpdateTask_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateTaskRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ManagerServiceServer).UpdateTask(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ManagerService_UpdateTask_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ManagerServiceServer).UpdateTask(ctx, req.(*UpdateTaskRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -214,6 +322,78 @@ func _ManagerService_GetProbeHistory_Handler(srv interface{}, ctx context.Contex
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ManagerService_CreateAlertRule_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateAlertRuleRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ManagerServiceServer).CreateAlertRule(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ManagerService_CreateAlertRule_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ManagerServiceServer).CreateAlertRule(ctx, req.(*CreateAlertRuleRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ManagerService_UpdateAlertRule_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateAlertRuleRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ManagerServiceServer).UpdateAlertRule(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ManagerService_UpdateAlertRule_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ManagerServiceServer).UpdateAlertRule(ctx, req.(*UpdateAlertRuleRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ManagerService_DeleteAlertRule_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteAlertRuleRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ManagerServiceServer).DeleteAlertRule(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ManagerService_DeleteAlertRule_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ManagerServiceServer).DeleteAlertRule(ctx, req.(*DeleteAlertRuleRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ManagerService_ListAlertRules_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListAlertRulesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ManagerServiceServer).ListAlertRules(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ManagerService_ListAlertRules_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ManagerServiceServer).ListAlertRules(ctx, req.(*ListAlertRulesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // ManagerService_ServiceDesc is the grpc.ServiceDesc for ManagerService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -226,6 +406,10 @@ var ManagerService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _ManagerService_CreateTask_Handler,
 		},
 		{
+			MethodName: "UpdateTask",
+			Handler:    _ManagerService_UpdateTask_Handler,
+		},
+		{
 			MethodName: "DeleteTask",
 			Handler:    _ManagerService_DeleteTask_Handler,
 		},
@@ -236,6 +420,22 @@ var ManagerService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetProbeHistory",
 			Handler:    _ManagerService_GetProbeHistory_Handler,
+		},
+		{
+			MethodName: "CreateAlertRule",
+			Handler:    _ManagerService_CreateAlertRule_Handler,
+		},
+		{
+			MethodName: "UpdateAlertRule",
+			Handler:    _ManagerService_UpdateAlertRule_Handler,
+		},
+		{
+			MethodName: "DeleteAlertRule",
+			Handler:    _ManagerService_DeleteAlertRule_Handler,
+		},
+		{
+			MethodName: "ListAlertRules",
+			Handler:    _ManagerService_ListAlertRules_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

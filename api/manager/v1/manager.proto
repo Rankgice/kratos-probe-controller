@@ -8,6 +8,8 @@ import "google/protobuf/timestamp.proto";
 option go_package = "kratos-probe-controller/api/manager/v1;v1";
 
 service ManagerService {
+    // ==================== 任务管理 ====================
+    
     // 创建探测任务
     rpc CreateTask (CreateTaskRequest) returns (CreateTaskReply) {
         option (google.api.http) = {
@@ -16,40 +18,99 @@ service ManagerService {
         };
     }
     
-    // 删除探测任务
+    // 更新探测任务
+    rpc UpdateTask (UpdateTaskRequest) returns (UpdateTaskReply) {
+        option (google.api.http) = {
+            put: "/manager/v1/tasks/{id}"
+            body: "*"
+        };
+    }
+    
+    // 删除探测任务（同时删除关联的告警规则和日志）
     rpc DeleteTask (DeleteTaskRequest) returns (DeleteTaskReply) {
         option (google.api.http) = {
             delete: "/manager/v1/tasks/{id}"
         };
     }
 
-    // 获取任务列表
+    // 获取任务列表（支持分页和筛选）
     rpc ListTasks (ListTasksRequest) returns (ListTasksReply) {
         option (google.api.http) = {
             get: "/manager/v1/tasks"
         };
     }
 
-    // 获取探测历史数据
+    // ==================== 探测历史 ====================
+
+    // 获取探测历史数据（支持分页和筛选）
     rpc GetProbeHistory (GetProbeHistoryRequest) returns (GetProbeHistoryReply) {
         option (google.api.http) = {
             get: "/manager/v1/history"
         };
     }
+
+    // ==================== 告警规则 ====================
+
+    // 创建告警规则
+    rpc CreateAlertRule (CreateAlertRuleRequest) returns (CreateAlertRuleReply) {
+        option (google.api.http) = {
+            post: "/manager/v1/alert-rules"
+            body: "*"
+        };
+    }
+
+    // 更新告警规则
+    rpc UpdateAlertRule (UpdateAlertRuleRequest) returns (UpdateAlertRuleReply) {
+        option (google.api.http) = {
+            put: "/manager/v1/alert-rules/{id}"
+            body: "*"
+        };
+    }
+
+    // 删除告警规则
+    rpc DeleteAlertRule (DeleteAlertRuleRequest) returns (DeleteAlertRuleReply) {
+        option (google.api.http) = {
+            delete: "/manager/v1/alert-rules/{id}"
+        };
+    }
+
+    // 获取告警规则列表
+    rpc ListAlertRules (ListAlertRulesRequest) returns (ListAlertRulesReply) {
+        option (google.api.http) = {
+            get: "/manager/v1/alert-rules"
+        };
+    }
 }
 
+// ==================== 任务相关消息 ====================
+
 message CreateTaskRequest {
-    string name = 1;         // 任务名称
-    string url = 2;          // 目标 URL
-    string method = 3;       // GET, POST, etc.
-    string cron_spec = 4;    // 定时规则 (如 "*/1 * * * *")
-    string keyword_check = 5;// 关键字检查
-    int32 timeout_sec = 6;   // 超时时间
+    string name = 1;
+    string url = 2;
+    string method = 3;
+    string cron_spec = 4;
+    string keyword_check = 5;
+    int32 timeout_sec = 6;
 }
 
 message CreateTaskReply {
     int64 id = 1;
     string message = 2;
+}
+
+message UpdateTaskRequest {
+    int64 id = 1;
+    string name = 2;
+    string url = 3;
+    string method = 4;
+    string cron_spec = 5;
+    string keyword_check = 6;
+    int32 timeout_sec = 7;
+    int32 status = 8;  // 1=启用, 0=停用
+}
+
+message UpdateTaskReply {
+    bool success = 1;
 }
 
 message DeleteTaskRequest {
@@ -60,30 +121,104 @@ message DeleteTaskReply {
     bool success = 1;
 }
 
-message ListTasksRequest {}
+message ListTasksRequest {
+    int32 page = 1;      // 页码，从1开始
+    int32 page_size = 2; // 每页数量
+    string name = 3;     // 按名称筛选（模糊匹配）
+    int32 status = 4;    // 按状态筛选: -1=全部, 0=停用, 1=启用
+}
 
 message ListTasksReply {
     message Task {
         int64 id = 1;
         string name = 2;
         string url = 3;
-        string cron_spec = 4;
-        int32 status = 5; // 1=Active, 0=Inactive
+        string method = 4;
+        string cron_spec = 5;
+        int32 timeout_sec = 6;
+        int32 status = 7;
+        google.protobuf.Timestamp created_at = 8;
     }
     repeated Task tasks = 1;
+    int64 total = 2;  // 总数
 }
 
+// ==================== 探测历史相关消息 ====================
+
 message GetProbeHistoryRequest {
-    int64 task_id = 1;
+    int64 task_id = 1;       // 任务ID（0=全部）
+    int32 status = 2;        // 状态筛选: -1=全部, 0=失败, 1=成功
+    int32 page = 3;          // 页码
+    int32 page_size = 4;     // 每页数量
+    google.protobuf.Timestamp start_time = 5;  // 开始时间
+    google.protobuf.Timestamp end_time = 6;    // 结束时间
 }
 
 message GetProbeHistoryReply {
     message Record {
         int64 id = 1;
-        int32 status_code = 2;
-        int64 latency_ms = 3;
-        string error_msg = 4;
-        google.protobuf.Timestamp created_at = 5;
+        int64 task_id = 2;
+        string task_name = 3;
+        int32 status_code = 4;
+        int64 latency_ms = 5;
+        string error_msg = 6;
+        int32 is_success = 7;
+        string trace_details = 8;
+        google.protobuf.Timestamp created_at = 9;
     }
     repeated Record records = 1;
+    int64 total = 2;
+}
+
+// ==================== 告警规则相关消息 ====================
+
+message CreateAlertRuleRequest {
+    int64 task_id = 1;
+    string condition_type = 2;   // failure_rate, latency_avg, ssl_expiry
+    double threshold = 3;
+    string channel_type = 4;     // webhook, email
+    string channel_config = 5;   // JSON 配置
+}
+
+message CreateAlertRuleReply {
+    int64 id = 1;
+    string message = 2;
+}
+
+message UpdateAlertRuleRequest {
+    int64 id = 1;
+    string condition_type = 2;
+    double threshold = 3;
+    string channel_type = 4;
+    string channel_config = 5;
+    int32 is_enabled = 6;
+}
+
+message UpdateAlertRuleReply {
+    bool success = 1;
+}
+
+message DeleteAlertRuleRequest {
+    int64 id = 1;
+}
+
+message DeleteAlertRuleReply {
+    bool success = 1;
+}
+
+message ListAlertRulesRequest {
+    int64 task_id = 1;  // 按任务ID筛选（0=全部）
+}
+
+message ListAlertRulesReply {
+    message AlertRule {
+        int64 id = 1;
+        int64 task_id = 2;
+        string condition_type = 3;
+        double threshold = 4;
+        string channel_type = 5;
+        string channel_config = 6;
+        int32 is_enabled = 7;
+    }
+    repeated AlertRule rules = 1;
 }

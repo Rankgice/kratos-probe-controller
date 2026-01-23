@@ -1,6 +1,8 @@
 // Package task 任务领域 - Entity
 package task
 
+import "time"
+
 // Task 探测任务领域实体
 type Task struct {
 	ID           int64
@@ -13,4 +15,5 @@ type Task struct {
 	CronSpec     string
 	TimeoutSec   int
 	Status       int // 1: Enabled, 0: Disabled
+	CreatedAt    time.Time
 }

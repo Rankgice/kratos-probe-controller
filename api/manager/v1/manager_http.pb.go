@@ -19,28 +19,48 @@ var _ = binding.EncodeURL
 
 const _ = http.SupportPackageIsVersion1
 
+const OperationManagerServiceCreateAlertRule = "/api.manager.v1.ManagerService/CreateAlertRule"
 const OperationManagerServiceCreateTask = "/api.manager.v1.ManagerService/CreateTask"
+const OperationManagerServiceDeleteAlertRule = "/api.manager.v1.ManagerService/DeleteAlertRule"
 const OperationManagerServiceDeleteTask = "/api.manager.v1.ManagerService/DeleteTask"
 const OperationManagerServiceGetProbeHistory = "/api.manager.v1.ManagerService/GetProbeHistory"
+const OperationManagerServiceListAlertRules = "/api.manager.v1.ManagerService/ListAlertRules"
 const OperationManagerServiceListTasks = "/api.manager.v1.ManagerService/ListTasks"
+const OperationManagerServiceUpdateAlertRule = "/api.manager.v1.ManagerService/UpdateAlertRule"
+const OperationManagerServiceUpdateTask = "/api.manager.v1.ManagerService/UpdateTask"
 
 type ManagerServiceHTTPServer interface {
+	// CreateAlertRule 创建告警规则
+	CreateAlertRule(context.Context, *CreateAlertRuleRequest) (*CreateAlertRuleReply, error)
 	// CreateTask 创建探测任务
 	CreateTask(context.Context, *CreateTaskRequest) (*CreateTaskReply, error)
-	// DeleteTask 删除探测任务
+	// DeleteAlertRule 删除告警规则
+	DeleteAlertRule(context.Context, *DeleteAlertRuleRequest) (*DeleteAlertRuleReply, error)
+	// DeleteTask 删除探测任务（同时删除关联的告警规则和日志）
 	DeleteTask(context.Context, *DeleteTaskRequest) (*DeleteTaskReply, error)
-	// GetProbeHistory 获取探测历史数据
+	// GetProbeHistory 获取探测历史数据（支持分页和筛选）
 	GetProbeHistory(context.Context, *GetProbeHistoryRequest) (*GetProbeHistoryReply, error)
-	// ListTasks 获取任务列表
+	// ListAlertRules 获取告警规则列表
+	ListAlertRules(context.Context, *ListAlertRulesRequest) (*ListAlertRulesReply, error)
+	// ListTasks 获取任务列表（支持分页和筛选）
 	ListTasks(context.Context, *ListTasksRequest) (*ListTasksReply, error)
+	// UpdateAlertRule 更新告警规则
+	UpdateAlertRule(context.Context, *UpdateAlertRuleRequest) (*UpdateAlertRuleReply, error)
+	// UpdateTask 更新探测任务
+	UpdateTask(context.Context, *UpdateTaskRequest) (*UpdateTaskReply, error)
 }
 
 func RegisterManagerServiceHTTPServer(s *http.Server, srv ManagerServiceHTTPServer) {
 	r := s.Route("/")
 	r.POST("/manager/v1/tasks", _ManagerService_CreateTask0_HTTP_Handler(srv))
+	r.PUT("/manager/v1/tasks/{id}", _ManagerService_UpdateTask0_HTTP_Handler(srv))
 	r.DELETE("/manager/v1/tasks/{id}", _ManagerService_DeleteTask0_HTTP_Handler(srv))
 	r.GET("/manager/v1/tasks", _ManagerService_ListTasks0_HTTP_Handler(srv))
 	r.GET("/manager/v1/history", _ManagerService_GetProbeHistory0_HTTP_Handler(srv))
+	r.POST("/manager/v1/alert-rules", _ManagerService_CreateAlertRule0_HTTP_Handler(srv))
+	r.PUT("/manager/v1/alert-rules/{id}", _ManagerService_UpdateAlertRule0_HTTP_Handler(srv))
+	r.DELETE("/manager/v1/alert-rules/{id}", _ManagerService_DeleteAlertRule0_HTTP_Handler(srv))
+	r.GET("/manager/v1/alert-rules", _ManagerService_ListAlertRules0_HTTP_Handler(srv))
 }
 
 func _ManagerService_CreateTask0_HTTP_Handler(srv ManagerServiceHTTPServer) func(ctx http.Context) error {
@@ -61,6 +81,31 @@ func _ManagerService_CreateTask0_HTTP_Handler(srv ManagerServiceHTTPServer) func
 			return err
 		}
 		reply := out.(*CreateTaskReply)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _ManagerService_UpdateTask0_HTTP_Handler(srv ManagerServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in UpdateTaskRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationManagerServiceUpdateTask)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.UpdateTask(ctx, req.(*UpdateTaskRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*UpdateTaskReply)
 		return ctx.Result(200, reply)
 	}
 }
@@ -125,15 +170,113 @@ func _ManagerService_GetProbeHistory0_HTTP_Handler(srv ManagerServiceHTTPServer)
 	}
 }
 
+func _ManagerService_CreateAlertRule0_HTTP_Handler(srv ManagerServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in CreateAlertRuleRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationManagerServiceCreateAlertRule)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.CreateAlertRule(ctx, req.(*CreateAlertRuleRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*CreateAlertRuleReply)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _ManagerService_UpdateAlertRule0_HTTP_Handler(srv ManagerServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in UpdateAlertRuleRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationManagerServiceUpdateAlertRule)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.UpdateAlertRule(ctx, req.(*UpdateAlertRuleRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*UpdateAlertRuleReply)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _ManagerService_DeleteAlertRule0_HTTP_Handler(srv ManagerServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in DeleteAlertRuleRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationManagerServiceDeleteAlertRule)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.DeleteAlertRule(ctx, req.(*DeleteAlertRuleRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*DeleteAlertRuleReply)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _ManagerService_ListAlertRules0_HTTP_Handler(srv ManagerServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in ListAlertRulesRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationManagerServiceListAlertRules)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.ListAlertRules(ctx, req.(*ListAlertRulesRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*ListAlertRulesReply)
+		return ctx.Result(200, reply)
+	}
+}
+
 type ManagerServiceHTTPClient interface {
+	// CreateAlertRule 创建告警规则
+	CreateAlertRule(ctx context.Context, req *CreateAlertRuleRequest, opts ...http.CallOption) (rsp *CreateAlertRuleReply, err error)
 	// CreateTask 创建探测任务
 	CreateTask(ctx context.Context, req *CreateTaskRequest, opts ...http.CallOption) (rsp *CreateTaskReply, err error)
-	// DeleteTask 删除探测任务
+	// DeleteAlertRule 删除告警规则
+	DeleteAlertRule(ctx context.Context, req *DeleteAlertRuleRequest, opts ...http.CallOption) (rsp *DeleteAlertRuleReply, err error)
+	// DeleteTask 删除探测任务（同时删除关联的告警规则和日志）
 	DeleteTask(ctx context.Context, req *DeleteTaskRequest, opts ...http.CallOption) (rsp *DeleteTaskReply, err error)
-	// GetProbeHistory 获取探测历史数据
+	// GetProbeHistory 获取探测历史数据（支持分页和筛选）
 	GetProbeHistory(ctx context.Context, req *GetProbeHistoryRequest, opts ...http.CallOption) (rsp *GetProbeHistoryReply, err error)
-	// ListTasks 获取任务列表
+	// ListAlertRules 获取告警规则列表
+	ListAlertRules(ctx context.Context, req *ListAlertRulesRequest, opts ...http.CallOption) (rsp *ListAlertRulesReply, err error)
+	// ListTasks 获取任务列表（支持分页和筛选）
 	ListTasks(ctx context.Context, req *ListTasksRequest, opts ...http.CallOption) (rsp *ListTasksReply, err error)
+	// UpdateAlertRule 更新告警规则
+	UpdateAlertRule(ctx context.Context, req *UpdateAlertRuleRequest, opts ...http.CallOption) (rsp *UpdateAlertRuleReply, err error)
+	// UpdateTask 更新探测任务
+	UpdateTask(ctx context.Context, req *UpdateTaskRequest, opts ...http.CallOption) (rsp *UpdateTaskReply, err error)
 }
 
 type ManagerServiceHTTPClientImpl struct {
@@ -142,6 +285,20 @@ type ManagerServiceHTTPClientImpl struct {
 
 func NewManagerServiceHTTPClient(client *http.Client) ManagerServiceHTTPClient {
 	return &ManagerServiceHTTPClientImpl{client}
+}
+
+// CreateAlertRule 创建告警规则
+func (c *ManagerServiceHTTPClientImpl) CreateAlertRule(ctx context.Context, in *CreateAlertRuleRequest, opts ...http.CallOption) (*CreateAlertRuleReply, error) {
+	var out CreateAlertRuleReply
+	pattern := "/manager/v1/alert-rules"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationManagerServiceCreateAlertRule))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
 }
 
 // CreateTask 创建探测任务
@@ -158,7 +315,21 @@ func (c *ManagerServiceHTTPClientImpl) CreateTask(ctx context.Context, in *Creat
 	return &out, nil
 }
 
-// DeleteTask 删除探测任务
+// DeleteAlertRule 删除告警规则
+func (c *ManagerServiceHTTPClientImpl) DeleteAlertRule(ctx context.Context, in *DeleteAlertRuleRequest, opts ...http.CallOption) (*DeleteAlertRuleReply, error) {
+	var out DeleteAlertRuleReply
+	pattern := "/manager/v1/alert-rules/{id}"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationManagerServiceDeleteAlertRule))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "DELETE", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// DeleteTask 删除探测任务（同时删除关联的告警规则和日志）
 func (c *ManagerServiceHTTPClientImpl) DeleteTask(ctx context.Context, in *DeleteTaskRequest, opts ...http.CallOption) (*DeleteTaskReply, error) {
 	var out DeleteTaskReply
 	pattern := "/manager/v1/tasks/{id}"
@@ -172,7 +343,7 @@ func (c *ManagerServiceHTTPClientImpl) DeleteTask(ctx context.Context, in *Delet
 	return &out, nil
 }
 
-// GetProbeHistory 获取探测历史数据
+// GetProbeHistory 获取探测历史数据（支持分页和筛选）
 func (c *ManagerServiceHTTPClientImpl) GetProbeHistory(ctx context.Context, in *GetProbeHistoryRequest, opts ...http.CallOption) (*GetProbeHistoryReply, error) {
 	var out GetProbeHistoryReply
 	pattern := "/manager/v1/history"
@@ -186,7 +357,21 @@ func (c *ManagerServiceHTTPClientImpl) GetProbeHistory(ctx context.Context, in *
 	return &out, nil
 }
 
-// ListTasks 获取任务列表
+// ListAlertRules 获取告警规则列表
+func (c *ManagerServiceHTTPClientImpl) ListAlertRules(ctx context.Context, in *ListAlertRulesRequest, opts ...http.CallOption) (*ListAlertRulesReply, error) {
+	var out ListAlertRulesReply
+	pattern := "/manager/v1/alert-rules"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationManagerServiceListAlertRules))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ListTasks 获取任务列表（支持分页和筛选）
 func (c *ManagerServiceHTTPClientImpl) ListTasks(ctx context.Context, in *ListTasksRequest, opts ...http.CallOption) (*ListTasksReply, error) {
 	var out ListTasksReply
 	pattern := "/manager/v1/tasks"
@@ -194,6 +379,34 @@ func (c *ManagerServiceHTTPClientImpl) ListTasks(ctx context.Context, in *ListTa
 	opts = append(opts, http.Operation(OperationManagerServiceListTasks))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// UpdateAlertRule 更新告警规则
+func (c *ManagerServiceHTTPClientImpl) UpdateAlertRule(ctx context.Context, in *UpdateAlertRuleRequest, opts ...http.CallOption) (*UpdateAlertRuleReply, error) {
+	var out UpdateAlertRuleReply
+	pattern := "/manager/v1/alert-rules/{id}"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationManagerServiceUpdateAlertRule))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "PUT", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// UpdateTask 更新探测任务
+func (c *ManagerServiceHTTPClientImpl) UpdateTask(ctx context.Context, in *UpdateTaskRequest, opts ...http.CallOption) (*UpdateTaskReply, error) {
+	var out UpdateTaskReply
+	pattern := "/manager/v1/tasks/{id}"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationManagerServiceUpdateTask))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "PUT", path, in, &out, opts...)
 	if err != nil {
 		return nil, err
 	}

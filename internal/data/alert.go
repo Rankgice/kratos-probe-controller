@@ -48,6 +48,18 @@ func alertRuleModelsToEntities(models []AlertRuleModel) []*alert.AlertRule {
 	return rules
 }
 
+func alertRuleEntityToModel(e *alert.AlertRule) *AlertRuleModel {
+	return &AlertRuleModel{
+		ID:            e.ID,
+		TaskId:        e.TaskId,
+		ConditionType: e.ConditionType,
+		Threshold:     e.Threshold,
+		ChannelType:   e.ChannelType,
+		ChannelConfig: e.ChannelConfig,
+		IsEnabled:     e.IsEnabled,
+	}
+}
+
 // ==================== Repository ====================
 
 type alertRepo struct {
@@ -63,9 +75,48 @@ func NewAlertRepo(data *Data, logger log.Logger) alert.AlertRepo {
 	}
 }
 
+func (r *alertRepo) CreateAlertRule(ctx context.Context, rule *alert.AlertRule) (int64, error) {
+	model := alertRuleEntityToModel(rule)
+	model.IsEnabled = 1
+	if err := r.data.db.WithContext(ctx).Create(model).Error; err != nil {
+		return 0, err
+	}
+	return model.ID, nil
+}
+
+func (r *alertRepo) UpdateAlertRule(ctx context.Context, rule *alert.AlertRule) error {
+	return r.data.db.WithContext(ctx).Model(&AlertRuleModel{}).Where("id = ?", rule.ID).Updates(map[string]interface{}{
+		"condition_type": rule.ConditionType,
+		"threshold":      rule.Threshold,
+		"channel_type":   rule.ChannelType,
+		"channel_config": rule.ChannelConfig,
+		"is_enabled":     rule.IsEnabled,
+	}).Error
+}
+
+func (r *alertRepo) DeleteAlertRule(ctx context.Context, id int64) error {
+	return r.data.db.WithContext(ctx).Delete(&AlertRuleModel{}, id).Error
+}
+
+func (r *alertRepo) DeleteByTaskID(ctx context.Context, taskId int64) error {
+	return r.data.db.WithContext(ctx).Where("task_id = ?", taskId).Delete(&AlertRuleModel{}).Error
+}
+
 func (r *alertRepo) ListRulesByTaskID(ctx context.Context, taskID int64) ([]*alert.AlertRule, error) {
 	var models []AlertRuleModel
-	if err := r.data.db.WithContext(ctx).Where("task_id = ?", taskID).Find(&models).Error; err != nil {
+	if err := r.data.db.WithContext(ctx).Where("task_id = ? AND is_enabled = 1", taskID).Find(&models).Error; err != nil {
+		return nil, err
+	}
+	return alertRuleModelsToEntities(models), nil
+}
+
+func (r *alertRepo) ListAllRules(ctx context.Context, taskId int64) ([]*alert.AlertRule, error) {
+	var models []AlertRuleModel
+	db := r.data.db.WithContext(ctx)
+	if taskId > 0 {
+		db = db.Where("task_id = ?", taskId)
+	}
+	if err := db.Find(&models).Error; err != nil {
 		return nil, err
 	}
 	return alertRuleModelsToEntities(models), nil

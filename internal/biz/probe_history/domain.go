@@ -26,7 +26,12 @@ func (uc *ProbeHistoryUsecase) SaveResult(ctx context.Context, result *ProbeResu
 	return uc.repo.SaveProbeResult(ctx, result)
 }
 
-// GetHistory 获取探测历史
-func (uc *ProbeHistoryUsecase) GetHistory(ctx context.Context, taskId int64) ([]*ProbeResult, error) {
-	return uc.repo.GetProbeHistory(ctx, taskId)
+// GetHistory 获取探测历史（分页+筛选）
+func (uc *ProbeHistoryUsecase) GetHistory(ctx context.Context, query *HistoryQuery) ([]*ProbeResult, int64, error) {
+	return uc.repo.GetProbeHistory(ctx, query)
+}
+
+// DeleteByTaskID 按任务ID删除历史
+func (uc *ProbeHistoryUsecase) DeleteByTaskID(ctx context.Context, taskId int64) error {
+	return uc.repo.DeleteByTaskID(ctx, taskId)
 }

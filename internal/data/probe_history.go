@@ -35,10 +35,12 @@ func (ProbeHistoryModel) TableName() string {
 
 func probeHistoryModelToEntity(m *ProbeHistoryModel) *probe_history.ProbeResult {
 	return &probe_history.ProbeResult{
+		ID:           m.ID,
 		TaskId:       m.TaskId,
 		StatusCode:   int32(m.StatusCode),
 		LatencyMs:    m.LatencyMs,
 		ErrorMsg:     m.ErrorMsg,
+		IsSuccess:    m.IsSuccess,
 		TraceDetails: m.TraceDetails,
 		SslDays:      int32(m.SslDays),
 		CreatedAt:    m.CreatedAt,
@@ -91,14 +93,44 @@ func (r *probeHistoryRepo) SaveProbeResult(ctx context.Context, result *probe_hi
 	return r.data.db.WithContext(ctx).Create(model).Error
 }
 
-func (r *probeHistoryRepo) GetProbeHistory(ctx context.Context, taskId int64) ([]*probe_history.ProbeResult, error) {
+func (r *probeHistoryRepo) GetProbeHistory(ctx context.Context, query *probe_history.HistoryQuery) ([]*probe_history.ProbeResult, int64, error) {
 	var models []ProbeHistoryModel
-	if err := r.data.db.WithContext(ctx).
-		Where("task_id = ?", taskId).
-		Order("created_at desc").
-		Limit(50).
-		Find(&models).Error; err != nil {
-		return nil, err
+	var total int64
+
+	db := r.data.db.WithContext(ctx).Model(&ProbeHistoryModel{})
+
+	// 筛选条件
+	if query.TaskId > 0 {
+		db = db.Where("task_id = ?", query.TaskId)
 	}
-	return probeHistoryModelsToEntities(models), nil
+	if query.Status >= 0 {
+		db = db.Where("is_success = ?", query.Status)
+	}
+	if query.StartTime != nil {
+		db = db.Where("created_at >= ?", query.StartTime)
+	}
+	if query.EndTime != nil {
+		db = db.Where("created_at <= ?", query.EndTime)
+	}
+
+	// 获取总数
+	if err := db.Count(&total).Error; err != nil {
+		return nil, 0, err
+	}
+
+	// 分页
+	if query.Page > 0 && query.PageSize > 0 {
+		offset := (query.Page - 1) * query.PageSize
+		db = db.Offset(offset).Limit(query.PageSize)
+	}
+
+	if err := db.Order("created_at DESC").Find(&models).Error; err != nil {
+		return nil, 0, err
+	}
+
+	return probeHistoryModelsToEntities(models), total, nil
+}
+
+func (r *probeHistoryRepo) DeleteByTaskID(ctx context.Context, taskId int64) error {
+	return r.data.db.WithContext(ctx).Where("task_id = ?", taskId).Delete(&ProbeHistoryModel{}).Error
 }
