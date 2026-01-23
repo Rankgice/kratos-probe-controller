@@ -1,0 +1,89 @@
+syntax = "proto3";
+
+package api.manager.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "kratos-probe-controller/api/manager/v1;v1";
+
+service ManagerService {
+    // 创建探测任务
+    rpc CreateTask (CreateTaskRequest) returns (CreateTaskReply) {
+        option (google.api.http) = {
+            post: "/manager/v1/tasks"
+            body: "*"
+        };
+    }
+    
+    // 删除探测任务
+    rpc DeleteTask (DeleteTaskRequest) returns (DeleteTaskReply) {
+        option (google.api.http) = {
+            delete: "/manager/v1/tasks/{id}"
+        };
+    }
+
+    // 获取任务列表
+    rpc ListTasks (ListTasksRequest) returns (ListTasksReply) {
+        option (google.api.http) = {
+            get: "/manager/v1/tasks"
+        };
+    }
+
+    // 获取探测历史数据
+    rpc GetProbeHistory (GetProbeHistoryRequest) returns (GetProbeHistoryReply) {
+        option (google.api.http) = {
+            get: "/manager/v1/history"
+        };
+    }
+}
+
+message CreateTaskRequest {
+    string name = 1;         // 任务名称
+    string url = 2;          // 目标 URL
+    string method = 3;       // GET, POST, etc.
+    string cron_spec = 4;    // 定时规则 (如 "*/1 * * * *")
+    string keyword_check = 5;// 关键字检查
+    int32 timeout_sec = 6;   // 超时时间
+}
+
+message CreateTaskReply {
+    int64 id = 1;
+    string message = 2;
+}
+
+message DeleteTaskRequest {
+    int64 id = 1;
+}
+
+message DeleteTaskReply {
+    bool success = 1;
+}
+
+message ListTasksRequest {}
+
+message ListTasksReply {
+    message Task {
+        int64 id = 1;
+        string name = 2;
+        string url = 3;
+        string cron_spec = 4;
+        int32 status = 5; // 1=Active, 0=Inactive
+    }
+    repeated Task tasks = 1;
+}
+
+message GetProbeHistoryRequest {
+    int64 task_id = 1;
+}
+
+message GetProbeHistoryReply {
+    message Record {
+        int64 id = 1;
+        int32 status_code = 2;
+        int64 latency_ms = 3;
+        string error_msg = 4;
+        google.protobuf.Timestamp created_at = 5;
+    }
+    repeated Record records = 1;
+}
