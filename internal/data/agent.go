@@ -9,6 +9,7 @@ import (
 	"kratos-probe-controller/internal/biz"
 
 	"github.com/go-kratos/kratos/v2/log"
+	"github.com/go-kratos/kratos/v2/registry"
 	"github.com/go-kratos/kratos/v2/transport/grpc"
 	"google.golang.org/protobuf/types/known/durationpb"
 )
@@ -21,18 +22,13 @@ type agentRepo struct {
 	client pb.ProbeServiceClient
 }
 
-func NewAgentRepo(data *Data, logger log.Logger) biz.AgentRepo {
-	// TODO: Get address from config
+func NewAgentRepo(data *Data, logger log.Logger, r registry.Discovery) biz.AgentRepo {
 	conn, err := grpc.DialInsecure(
 		context.Background(),
-		grpc.WithEndpoint("127.0.0.1:9000"),
-		// grpc.WithDiscovery(r), // Use discovery in full version
+		grpc.WithEndpoint("discovery:///kratos-probe-agent"),
+		grpc.WithDiscovery(r),
 	)
 	if err != nil {
-		// Panic or log error? If agent is down, maybe we shouldn't crash controller.
-		// But repo construction usually assumes resources are available or will be.
-		// Let's log error and return valid repo, but client might be nil or broken.
-		// Actually grpc.Dial connects in background usually.
 		log.NewHelper(logger).Errorf("Failed to dial agent: %v", err)
 	}
 

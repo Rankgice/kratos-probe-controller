@@ -11,9 +11,11 @@ import (
 	"kratos-probe-controller/internal/conf"
 	"kratos-probe-controller/internal/data"
 	"kratos-probe-controller/internal/server"
+	"kratos-probe-controller/internal/service"
 
 	"github.com/go-kratos/kratos/v2"
 	"github.com/go-kratos/kratos/v2/log"
+	"github.com/go-kratos/kratos/v2/registry"
 
 	_ "go.uber.org/automaxprocs"
 )
@@ -21,20 +23,22 @@ import (
 // Injectors from wire.go:
 
 // wireApp init kratos application.
-func wireApp(confServer *conf.Server, confData *conf.Data, logger log.Logger) (*kratos.App, func(), error) {
+// wireApp init kratos application.
+func wireApp(confServer *conf.Server, confData *conf.Data, logger log.Logger, r registry.Discovery, registrar registry.Registrar) (*kratos.App, func(), error) {
 	dataData, cleanup, err := data.NewData(confData, logger)
 	if err != nil {
 		return nil, nil, err
 	}
 	taskRepo := data.NewTaskRepo(dataData, logger)
 	alertRepo := data.NewAlertRepo(dataData, logger)
-	agentRepo := data.NewAgentRepo(dataData, logger)
+	agentRepo := data.NewAgentRepo(dataData, logger, r)
 	alertUsecase := biz.NewAlertUsecase(alertRepo, logger)
 	taskUsecase := biz.NewTaskUsecase(taskRepo, agentRepo, alertUsecase, logger)
-	grpcServer := server.NewGRPCServer(confServer, logger)
-	httpServer := server.NewHTTPServer(confServer, logger)
+	managerService := service.NewManagerService(taskUsecase)
+	grpcServer := server.NewGRPCServer(confServer, managerService, logger)
+	httpServer := server.NewHTTPServer(confServer, managerService, logger)
 	schedulerServer := server.NewSchedulerServer(taskUsecase, logger)
-	app := newApp(logger, grpcServer, httpServer, schedulerServer)
+	app := newApp(logger, grpcServer, httpServer, schedulerServer, registrar)
 	return app, func() {
 		cleanup()
 	}, nil
