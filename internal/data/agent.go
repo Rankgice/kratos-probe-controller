@@ -54,6 +54,7 @@ func (r *agentRepo) DoProbe(ctx context.Context, task *biz.Task) (*biz.ProbeResu
 
 	reply, err := r.client.DoProbe(ctx, req)
 	if err != nil {
+		r.log.Errorf("Agent DoProbe error: %v", err)
 		return nil, err
 	}
 

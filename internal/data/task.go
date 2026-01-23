@@ -70,7 +70,7 @@ type ProbeHistoryModel struct {
 	LatencyMs    int64     `gorm:"column:latency_ms;not null" json:"latency_ms"`
 	ErrorMsg     string    `gorm:"column:error_msg;type:varchar(512);default:''" json:"error_msg"`
 	IsSuccess    int       `gorm:"column:is_success;type:tinyint;not null" json:"is_success"`
-	TraceDetails string    `gorm:"column:trace_details;type:json" json:"trace_details"`
+	TraceDetails string    `gorm:"column:trace_details;type:json;default:null" json:"trace_details"`
 	SslDays      int       `gorm:"column:ssl_days" json:"ssl_days"`
 	CreatedAt    time.Time `gorm:"column:created_at;autoCreateTime;index:idx_task_time" json:"created_at"`
 }
