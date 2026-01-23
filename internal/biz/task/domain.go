@@ -57,11 +57,6 @@ func (uc *TaskUsecase) ListTasks(ctx context.Context) ([]*Task, error) {
 	return uc.taskRepo.ListAllTasks(ctx)
 }
 
-// GetProbeHistory 获取探测历史
-func (uc *TaskUsecase) GetProbeHistory(ctx context.Context, taskId int64) ([]*probe_history.ProbeResult, error) {
-	return uc.historyUc.GetHistory(ctx, taskId)
-}
-
 // ExecuteProbe 执行探测
 func (uc *TaskUsecase) ExecuteProbe(ctx context.Context, task *Task) {
 	uc.log.Infof("Executing probe for task: %s (%s)", task.Name, task.Url)

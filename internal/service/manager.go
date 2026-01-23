@@ -3,6 +3,7 @@ package service
 
 import (
 	"context"
+	"kratos-probe-controller/internal/biz/probe_history"
 
 	pb "kratos-probe-controller/api/manager/v1"
 	"kratos-probe-controller/internal/biz/task"
@@ -13,7 +14,8 @@ import (
 type ManagerService struct {
 	pb.UnimplementedManagerServiceServer
 
-	taskUc *task.TaskUsecase
+	taskUc  *task.TaskUsecase
+	probeUc *probe_history.ProbeHistoryUsecase
 }
 
 func NewManagerService(taskUc *task.TaskUsecase) *ManagerService {
@@ -66,7 +68,7 @@ func (s *ManagerService) ListTasks(ctx context.Context, req *pb.ListTasksRequest
 }
 
 func (s *ManagerService) GetProbeHistory(ctx context.Context, req *pb.GetProbeHistoryRequest) (*pb.GetProbeHistoryReply, error) {
-	results, err := s.taskUc.GetProbeHistory(ctx, req.TaskId)
+	results, err := s.probeUc.GetHistory(ctx, req.TaskId)
 	if err != nil {
 		return nil, err
 	}
