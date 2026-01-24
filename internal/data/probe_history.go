@@ -31,6 +31,12 @@ func (ProbeHistoryModel) TableName() string {
 	return "probe_history"
 }
 
+// ProbeHistoryWithTask 带任务名称的探测历史（连表查询结果）
+type ProbeHistoryWithTask struct {
+	ProbeHistoryModel
+	TaskName string `gorm:"column:task_name"`
+}
+
 // ==================== Converter ====================
 
 func probeHistoryModelToEntity(m *ProbeHistoryModel) *probe_history.ProbeResult {
@@ -47,18 +53,33 @@ func probeHistoryModelToEntity(m *ProbeHistoryModel) *probe_history.ProbeResult 
 	}
 }
 
-func probeHistoryModelsToEntities(models []ProbeHistoryModel) []*probe_history.ProbeResult {
+func probeHistoryWithTaskToEntity(m *ProbeHistoryWithTask) *probe_history.ProbeResult {
+	return &probe_history.ProbeResult{
+		ID:           m.ID,
+		TaskId:       m.TaskId,
+		TaskName:     m.TaskName,
+		StatusCode:   int32(m.StatusCode),
+		LatencyMs:    m.LatencyMs,
+		ErrorMsg:     m.ErrorMsg,
+		IsSuccess:    m.IsSuccess,
+		TraceDetails: m.TraceDetails,
+		SslDays:      int32(m.SslDays),
+		CreatedAt:    m.CreatedAt,
+	}
+}
+
+func probeHistoryWithTaskToEntities(models []ProbeHistoryWithTask) []*probe_history.ProbeResult {
 	results := make([]*probe_history.ProbeResult, 0, len(models))
 	for _, m := range models {
-		results = append(results, probeHistoryModelToEntity(&m))
+		results = append(results, probeHistoryWithTaskToEntity(&m))
 	}
 	return results
 }
 
 func probeResultToHistoryModel(e *probe_history.ProbeResult) *ProbeHistoryModel {
-	isSuccess := 1
-	if e.StatusCode != 200 {
-		isSuccess = 0
+	isSuccess := e.IsSuccess
+	if isSuccess == 0 && e.StatusCode >= 200 && e.StatusCode < 300 {
+		isSuccess = 1
 	}
 	return &ProbeHistoryModel{
 		TaskId:       e.TaskId,
@@ -94,27 +115,44 @@ func (r *probeHistoryRepo) SaveProbeResult(ctx context.Context, result *probe_hi
 }
 
 func (r *probeHistoryRepo) GetProbeHistory(ctx context.Context, query *probe_history.HistoryQuery) ([]*probe_history.ProbeResult, int64, error) {
-	var models []ProbeHistoryModel
+	var models []ProbeHistoryWithTask
 	var total int64
 
-	db := r.data.db.WithContext(ctx).Model(&ProbeHistoryModel{})
+	// 使用连表查询获取任务名称
+	db := r.data.db.WithContext(ctx).
+		Table("probe_history").
+		Select("probe_history.*, tasks.name as task_name").
+		Joins("LEFT JOIN tasks ON probe_history.task_id = tasks.id")
 
 	// 筛选条件
 	if query.TaskId > 0 {
-		db = db.Where("task_id = ?", query.TaskId)
+		db = db.Where("probe_history.task_id = ?", query.TaskId)
 	}
 	if query.Status >= 0 {
-		db = db.Where("is_success = ?", query.Status)
+		db = db.Where("probe_history.is_success = ?", query.Status)
 	}
 	if query.StartTime != nil {
-		db = db.Where("created_at >= ?", query.StartTime)
+		db = db.Where("probe_history.created_at >= ?", query.StartTime)
 	}
 	if query.EndTime != nil {
-		db = db.Where("created_at <= ?", query.EndTime)
+		db = db.Where("probe_history.created_at <= ?", query.EndTime)
 	}
 
-	// 获取总数
-	if err := db.Count(&total).Error; err != nil {
+	// 获取总数（不含 Join 以提高性能）
+	countDb := r.data.db.WithContext(ctx).Model(&ProbeHistoryModel{})
+	if query.TaskId > 0 {
+		countDb = countDb.Where("task_id = ?", query.TaskId)
+	}
+	if query.Status >= 0 {
+		countDb = countDb.Where("is_success = ?", query.Status)
+	}
+	if query.StartTime != nil {
+		countDb = countDb.Where("created_at >= ?", query.StartTime)
+	}
+	if query.EndTime != nil {
+		countDb = countDb.Where("created_at <= ?", query.EndTime)
+	}
+	if err := countDb.Count(&total).Error; err != nil {
 		return nil, 0, err
 	}
 
@@ -124,11 +162,11 @@ func (r *probeHistoryRepo) GetProbeHistory(ctx context.Context, query *probe_his
 		db = db.Offset(offset).Limit(query.PageSize)
 	}
 
-	if err := db.Order("created_at DESC").Find(&models).Error; err != nil {
+	if err := db.Order("probe_history.created_at DESC").Find(&models).Error; err != nil {
 		return nil, 0, err
 	}
 
-	return probeHistoryModelsToEntities(models), total, nil
+	return probeHistoryWithTaskToEntities(models), total, nil
 }
 
 func (r *probeHistoryRepo) DeleteByTaskID(ctx context.Context, taskId int64) error {
