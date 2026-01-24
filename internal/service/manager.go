@@ -263,7 +263,14 @@ func (s *ManagerService) ExecuteProbeAndProcess(ctx context.Context, t *task.Tas
 	}
 
 	// 检查告警
-	s.alertUc.CheckAndAlert(ctx, t.ID, t.Name, t.Url, result)
+	alertTriggered := s.alertUc.CheckAndAlert(ctx, t.ID, t.Name, t.Url, result)
+	if alertTriggered {
+		s.log.Infof("Alert triggered for task %d, disabling task", t.ID)
+		t.Status = 0
+		if err := s.taskUc.UpdateTask(ctx, t); err != nil {
+			s.log.Errorf("Failed to disable task %d: %v", t.ID, err)
+		}
+	}
 }
 
 // StartScheduler 启动调度器（Service 层编排）

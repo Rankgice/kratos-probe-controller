@@ -56,13 +56,15 @@ func (uc *AlertUsecase) ListAlertRules(ctx context.Context, taskId int64) ([]*Al
 	return uc.repo.ListAllRules(ctx, taskId)
 }
 
-// CheckAndAlert 检查并触发告警
-func (uc *AlertUsecase) CheckAndAlert(ctx context.Context, taskId int64, taskName string, taskUrl string, result *probe_history.ProbeResult) {
+// CheckAndAlert 检查并触发告警，返回是否触发了告警
+func (uc *AlertUsecase) CheckAndAlert(ctx context.Context, taskId int64, taskName string, taskUrl string, result *probe_history.ProbeResult) bool {
 	rules, err := uc.repo.ListRulesByTaskID(ctx, taskId)
 	if err != nil {
 		uc.log.Errorf("Failed to list alert rules: %v", err)
-		return
+		return false
 	}
+
+	anyAlertTriggered := false
 
 	for _, rule := range rules {
 		if rule.IsEnabled == 0 {
@@ -94,9 +96,12 @@ func (uc *AlertUsecase) CheckAndAlert(ctx context.Context, taskId int64, taskNam
 		}
 
 		if shouldAlert {
+			anyAlertTriggered = true
 			uc.dispatchAlert(rule, taskId, taskName, taskUrl, eventType, reasonMsg, result)
 		}
 	}
+
+	return anyAlertTriggered
 }
 
 // dispatchAlert 分发告警事件
