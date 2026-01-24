@@ -13,12 +13,12 @@ import (
 
 // EmailNotifier 邮件通知器
 type EmailNotifier struct {
-	smtpConfig *conf.Alert_SMTP // 从配置文件读取的 SMTP 配置
+	smtpConfig *conf.Data_Alert_SMTP // 从配置文件读取的 SMTP 配置
 	log        *log.Helper
 }
 
 // NewEmailNotifier 创建邮件通知器
-func NewEmailNotifier(config *conf.Bootstrap, logger log.Logger) *EmailNotifier {
+func NewEmailNotifier(config *conf.Data, logger log.Logger) *EmailNotifier {
 	return &EmailNotifier{
 		smtpConfig: config.Alert.Smtp,
 		log:        log.NewHelper(logger),

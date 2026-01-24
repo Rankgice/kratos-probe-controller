@@ -8,7 +8,6 @@ import "google/protobuf/duration.proto";
 message Bootstrap {
   Server server = 1;
   Data data = 2;
-  Alert alert = 3;  // 告警配置
 }
 
 message Server {
@@ -37,19 +36,22 @@ message Data {
     google.protobuf.Duration read_timeout = 3;
     google.protobuf.Duration write_timeout = 4;
   }
+  // 告警配置（只配置发送人信息）
+  message Alert {
+    // SMTP 邮件发送配置
+    message SMTP {
+      string host = 1;
+      int32 port = 2;
+      string username = 3;
+      string password = 4;
+      string from = 5;  // 发件人地址
+    }
+    SMTP smtp = 1;
+    int32  QueueSize = 2; //分发器本地队列长度
+  }
+
   Database database = 1;
   Redis redis = 2;
+  Alert alert = 3;  // 告警配置
 }
 
-// 告警配置（只配置发送人信息）
-message Alert {
-  // SMTP 邮件发送配置
-  message SMTP {
-    string host = 1;
-    int32 port = 2;
-    string username = 3;
-    string password = 4;
-    string from = 5;  // 发件人地址
-  }
-  SMTP smtp = 1;
-}

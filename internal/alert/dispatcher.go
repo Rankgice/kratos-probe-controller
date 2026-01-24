@@ -3,6 +3,7 @@ package alert
 
 import (
 	"github.com/go-kratos/kratos/v2/log"
+	"kratos-probe-controller/internal/conf"
 )
 
 // Dispatcher 告警事件分发器（异步，不阻塞主流程）
@@ -13,9 +14,9 @@ type Dispatcher struct {
 }
 
 // NewDispatcher 创建分发器
-func NewDispatcher(queueSize int, manager *NotifierManager, logger log.Logger) *Dispatcher {
+func NewDispatcher(config *conf.Data, manager *NotifierManager, logger log.Logger) *Dispatcher {
 	d := &Dispatcher{
-		queue:   make(chan AlertEvent, queueSize),
+		queue:   make(chan AlertEvent, config.Alert.QueueSize),
 		manager: manager,
 		log:     log.NewHelper(logger),
 	}
