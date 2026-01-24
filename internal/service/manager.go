@@ -284,7 +284,11 @@ func (s *ManagerService) StartScheduler(ctx context.Context) {
 				continue
 			}
 			for _, t := range tasks {
-				go s.ExecuteProbeAndProcess(ctx, t)
+				timeoutCtx, cancelFunc := context.WithTimeout(ctx, time.Duration(t.TimeoutSec)*time.Second)
+				go func(subTimeoutCtx context.Context, subCancelFunc context.CancelFunc, subTask task.Task) {
+					defer subCancelFunc()
+					s.ExecuteProbeAndProcess(subTimeoutCtx, &subTask)
+				}(timeoutCtx, cancelFunc, *t)
 			}
 		}
 	}

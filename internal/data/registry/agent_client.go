@@ -3,6 +3,7 @@ package registry
 
 import (
 	"context"
+	"time"
 
 	pb "kratos-probe-controller/api/probe/v1"
 
@@ -24,6 +25,7 @@ func NewAgentClient(logger log.Logger, r registry.Discovery) *AgentClient {
 		context.Background(),
 		grpc.WithEndpoint("discovery:///kratos-probe-agent.grpc"),
 		grpc.WithDiscovery(r),
+		grpc.WithTimeout(time.Second*30),
 	)
 	if err != nil {
 		log.NewHelper(logger).Errorf("Failed to dial agent: %v", err)
