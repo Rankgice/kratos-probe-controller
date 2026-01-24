@@ -19,5 +19,5 @@ data:
       port: 587
       username: rankgice@qq.com
       password: qjpaslskblfzeagj
-      from: 209192670@qq.com
+      from: rankgice@qq.com
     queueSize: 100
