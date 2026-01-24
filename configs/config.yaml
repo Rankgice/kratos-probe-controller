@@ -13,3 +13,11 @@ data:
     addr: 127.0.0.1:6379
     read_timeout: 0.2s
     write_timeout: 0.2s
+  alert:
+    smtp:
+      host: smtp.qq.com
+      port: 587
+      username: rankgice@qq.com
+      password: qjpaslskblfzeagj
+      from: 209192670@qq.com
+    queueSize: 100

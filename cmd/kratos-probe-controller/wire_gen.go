@@ -7,76 +7,48 @@
 package main
 
 import (
+	"github.com/go-kratos/kratos/v2"
+	"github.com/go-kratos/kratos/v2/log"
+	"github.com/go-kratos/kratos/v2/registry"
 	"kratos-probe-controller/internal/alert"
-	alertBiz "kratos-probe-controller/internal/biz/alert"
+	alert2 "kratos-probe-controller/internal/biz/alert"
 	"kratos-probe-controller/internal/biz/probe_history"
 	"kratos-probe-controller/internal/biz/task"
 	"kratos-probe-controller/internal/conf"
 	"kratos-probe-controller/internal/data"
-	"kratos-probe-controller/internal/data/registry"
+	registry2 "kratos-probe-controller/internal/data/registry"
 	"kratos-probe-controller/internal/server"
 	"kratos-probe-controller/internal/service"
+)
 
-	"github.com/go-kratos/kratos/v2"
-	"github.com/go-kratos/kratos/v2/log"
-	kratosRegistry "github.com/go-kratos/kratos/v2/registry"
-
+import (
 	_ "go.uber.org/automaxprocs"
 )
 
 // Injectors from wire.go:
 
 // wireApp init kratos application.
-func wireApp(bc *conf.Bootstrap, logger log.Logger, r kratosRegistry.Discovery, registrar kratosRegistry.Registrar) (*kratos.App, func(), error) {
-	dataData, cleanup, err := data.NewData(bc.Data, logger)
+func wireApp(confServer *conf.Server, confData *conf.Data, logger log.Logger, r registry.Discovery, registrar registry.Registrar) (*kratos.App, func(), error) {
+	dataData, cleanup, err := data.NewData(confData, logger)
 	if err != nil {
 		return nil, nil, err
 	}
-
-	// Data Repos
 	taskRepo := data.NewTaskRepo(dataData, logger)
+	agentClient := registry2.NewAgentClient(logger, r)
+	taskAgentClient := data.NewAgentRepo(agentClient, logger)
+	taskUsecase := task.NewTaskUsecase(taskRepo, taskAgentClient, logger)
 	probeHistoryRepo := data.NewProbeHistoryRepo(dataData, logger)
+	probeHistoryUsecase := probe_history.NewProbeHistoryUsecase(probeHistoryRepo, logger)
 	alertRepo := data.NewAlertRepo(dataData, logger)
-
-	// Registry Clients
-	agentClient := registry.NewAgentClient(logger, r)
-	agentRepo := data.NewAgentRepo(agentClient, logger)
-
-	// 创建告警通知器
 	webhookNotifier := alert.NewWebhookNotifier(logger)
-
-	// SMTP 配置（从配置文件读取）
-	smtpConfig := alert.SMTPConfig{}
-	if bc.Alert != nil && bc.Alert.Smtp != nil {
-		smtpConfig = alert.SMTPConfig{
-			Host:     bc.Alert.Smtp.Host,
-			Port:     int(bc.Alert.Smtp.Port),
-			Username: bc.Alert.Smtp.Username,
-			Password: bc.Alert.Smtp.Password,
-			From:     bc.Alert.Smtp.From,
-		}
-	}
-	emailNotifier := alert.NewEmailNotifier(smtpConfig, logger)
-
-	// 创建通知管理器
+	emailNotifier := alert.NewEmailNotifier(confData, logger)
 	notifierManager := alert.NewNotifierManager(webhookNotifier, emailNotifier, logger)
-
-	// 创建告警分发器
-	alertDispatcher := alert.NewDispatcher(100, notifierManager, logger)
-
-	// UseCases
-	alertUsecase := alertBiz.NewAlertUsecase(alertRepo, alertDispatcher, logger)
-	historyUsecase := probe_history.NewProbeHistoryUsecase(probeHistoryRepo, logger)
-	taskUsecase := task.NewTaskUsecase(taskRepo, agentRepo, logger)
-
-	// Services
-	managerService := service.NewManagerService(taskUsecase, historyUsecase, alertUsecase, logger)
-
-	// Servers
-	grpcServer := server.NewGRPCServer(bc.Server, managerService, logger)
-	httpServer := server.NewHTTPServer(bc.Server, managerService, logger)
+	dispatcher := alert.NewDispatcher(confData, notifierManager, logger)
+	alertUsecase := alert2.NewAlertUsecase(alertRepo, dispatcher, logger)
+	managerService := service.NewManagerService(taskUsecase, probeHistoryUsecase, alertUsecase, logger)
+	grpcServer := server.NewGRPCServer(confServer, managerService, logger)
+	httpServer := server.NewHTTPServer(confServer, managerService, logger)
 	schedulerServer := server.NewSchedulerServer(managerService, logger)
-
 	app := newApp(logger, grpcServer, httpServer, schedulerServer, registrar)
 	return app, func() {
 		cleanup()
