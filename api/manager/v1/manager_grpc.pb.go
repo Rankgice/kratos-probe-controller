@@ -2,7 +2,7 @@
 // versions:
 // - protoc-gen-go-grpc v1.6.0
 // - protoc             v6.33.4
-// source: api/manager/v1/manager.proto
+// source: manager/v1/manager.proto
 
 package v1
 
@@ -439,5 +439,5 @@ var ManagerService_ServiceDesc = grpc.ServiceDesc{
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
-	Metadata: "api/manager/v1/manager.proto",
+	Metadata: "manager/v1/manager.proto",
 }

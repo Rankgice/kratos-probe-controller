@@ -55,12 +55,3 @@ type WebhookRuleConfig struct {
 type EmailRuleConfig struct {
 	To []string `json:"to"` // 收件人列表
 }
-
-// SMTPConfig SMTP 发送配置（从配置文件读取）
-type SMTPConfig struct {
-	Host     string
-	Port     int
-	Username string
-	Password string
-	From     string // 发件人
-}

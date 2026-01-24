@@ -2,7 +2,7 @@
 // versions:
 // 	protoc-gen-go v1.36.11
 // 	protoc        v6.33.4
-// source: api/probe/v1/probe.proto
+// source: probe/v1/probe.proto
 
 package v1
 
@@ -38,7 +38,7 @@ type DoProbeRequest struct {
 
 func (x *DoProbeRequest) Reset() {
 	*x = DoProbeRequest{}
-	mi := &file_api_probe_v1_probe_proto_msgTypes[0]
+	mi := &file_probe_v1_probe_proto_msgTypes[0]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -50,7 +50,7 @@ func (x *DoProbeRequest) String() string {
 func (*DoProbeRequest) ProtoMessage() {}
 
 func (x *DoProbeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_probe_v1_probe_proto_msgTypes[0]
+	mi := &file_probe_v1_probe_proto_msgTypes[0]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -63,7 +63,7 @@ func (x *DoProbeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DoProbeRequest.ProtoReflect.Descriptor instead.
 func (*DoProbeRequest) Descriptor() ([]byte, []int) {
-	return file_api_probe_v1_probe_proto_rawDescGZIP(), []int{0}
+	return file_probe_v1_probe_proto_rawDescGZIP(), []int{0}
 }
 
 func (x *DoProbeRequest) GetTaskId() int64 {
@@ -135,7 +135,7 @@ type DoProbeReply struct {
 
 func (x *DoProbeReply) Reset() {
 	*x = DoProbeReply{}
-	mi := &file_api_probe_v1_probe_proto_msgTypes[1]
+	mi := &file_probe_v1_probe_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -147,7 +147,7 @@ func (x *DoProbeReply) String() string {
 func (*DoProbeReply) ProtoMessage() {}
 
 func (x *DoProbeReply) ProtoReflect() protoreflect.Message {
-	mi := &file_api_probe_v1_probe_proto_msgTypes[1]
+	mi := &file_probe_v1_probe_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -160,7 +160,7 @@ func (x *DoProbeReply) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DoProbeReply.ProtoReflect.Descriptor instead.
 func (*DoProbeReply) Descriptor() ([]byte, []int) {
-	return file_api_probe_v1_probe_proto_rawDescGZIP(), []int{1}
+	return file_probe_v1_probe_proto_rawDescGZIP(), []int{1}
 }
 
 func (x *DoProbeReply) GetTaskId() int64 {
@@ -257,7 +257,7 @@ type HTTPExtra struct {
 
 func (x *HTTPExtra) Reset() {
 	*x = HTTPExtra{}
-	mi := &file_api_probe_v1_probe_proto_msgTypes[2]
+	mi := &file_probe_v1_probe_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -269,7 +269,7 @@ func (x *HTTPExtra) String() string {
 func (*HTTPExtra) ProtoMessage() {}
 
 func (x *HTTPExtra) ProtoReflect() protoreflect.Message {
-	mi := &file_api_probe_v1_probe_proto_msgTypes[2]
+	mi := &file_probe_v1_probe_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -282,7 +282,7 @@ func (x *HTTPExtra) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HTTPExtra.ProtoReflect.Descriptor instead.
 func (*HTTPExtra) Descriptor() ([]byte, []int) {
-	return file_api_probe_v1_probe_proto_rawDescGZIP(), []int{2}
+	return file_probe_v1_probe_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *HTTPExtra) GetStatusCode() int32 {
@@ -351,7 +351,7 @@ type TCPExtra struct {
 
 func (x *TCPExtra) Reset() {
 	*x = TCPExtra{}
-	mi := &file_api_probe_v1_probe_proto_msgTypes[3]
+	mi := &file_probe_v1_probe_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -363,7 +363,7 @@ func (x *TCPExtra) String() string {
 func (*TCPExtra) ProtoMessage() {}
 
 func (x *TCPExtra) ProtoReflect() protoreflect.Message {
-	mi := &file_api_probe_v1_probe_proto_msgTypes[3]
+	mi := &file_probe_v1_probe_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -376,7 +376,7 @@ func (x *TCPExtra) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TCPExtra.ProtoReflect.Descriptor instead.
 func (*TCPExtra) Descriptor() ([]byte, []int) {
-	return file_api_probe_v1_probe_proto_rawDescGZIP(), []int{3}
+	return file_probe_v1_probe_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *TCPExtra) GetRemoteIp() string {
@@ -401,7 +401,7 @@ type PingExtra struct {
 
 func (x *PingExtra) Reset() {
 	*x = PingExtra{}
-	mi := &file_api_probe_v1_probe_proto_msgTypes[4]
+	mi := &file_probe_v1_probe_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -413,7 +413,7 @@ func (x *PingExtra) String() string {
 func (*PingExtra) ProtoMessage() {}
 
 func (x *PingExtra) ProtoReflect() protoreflect.Message {
-	mi := &file_api_probe_v1_probe_proto_msgTypes[4]
+	mi := &file_probe_v1_probe_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -426,7 +426,7 @@ func (x *PingExtra) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PingExtra.ProtoReflect.Descriptor instead.
 func (*PingExtra) Descriptor() ([]byte, []int) {
-	return file_api_probe_v1_probe_proto_rawDescGZIP(), []int{4}
+	return file_probe_v1_probe_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *PingExtra) GetSent() int32 {
@@ -471,11 +471,11 @@ func (x *PingExtra) GetRttMaxMs() float64 {
 	return 0
 }
 
-var File_api_probe_v1_probe_proto protoreflect.FileDescriptor
+var File_probe_v1_probe_proto protoreflect.FileDescriptor
 
-const file_api_probe_v1_probe_proto_rawDesc = "" +
+const file_probe_v1_probe_proto_rawDesc = "" +
 	"\n" +
-	"\x18api/probe/v1/probe.proto\x12\fapi.probe.v1\x1a\x1egoogle/protobuf/duration.proto\x1a\x1cgoogle/api/annotations.proto\"\xc7\x02\n" +
+	"\x14probe/v1/probe.proto\x12\fapi.probe.v1\x1a\x1egoogle/protobuf/duration.proto\x1a\x1cgoogle/api/annotations.proto\"\xc7\x02\n" +
 	"\x0eDoProbeRequest\x12\x17\n" +
 	"\atask_id\x18\x01 \x01(\x03R\x06taskId\x12\x10\n" +
 	"\x03url\x18\x02 \x01(\tR\x03url\x12\x16\n" +
@@ -532,19 +532,19 @@ const file_api_probe_v1_probe_proto_rawDesc = "" +
 	"\aDoProbe\x12\x1c.api.probe.v1.DoProbeRequest\x1a\x1a.api.probe.v1.DoProbeReply\"\x17\x82\xd3\xe4\x93\x02\x11:\x01*\"\f/probe/v1/doB)Z'kratos-probe-controller/api/probe/v1;v1b\x06proto3"
 
 var (
-	file_api_probe_v1_probe_proto_rawDescOnce sync.Once
-	file_api_probe_v1_probe_proto_rawDescData []byte
+	file_probe_v1_probe_proto_rawDescOnce sync.Once
+	file_probe_v1_probe_proto_rawDescData []byte
 )
 
-func file_api_probe_v1_probe_proto_rawDescGZIP() []byte {
-	file_api_probe_v1_probe_proto_rawDescOnce.Do(func() {
-		file_api_probe_v1_probe_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_api_probe_v1_probe_proto_rawDesc), len(file_api_probe_v1_probe_proto_rawDesc)))
+func file_probe_v1_probe_proto_rawDescGZIP() []byte {
+	file_probe_v1_probe_proto_rawDescOnce.Do(func() {
+		file_probe_v1_probe_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_probe_v1_probe_proto_rawDesc), len(file_probe_v1_probe_proto_rawDesc)))
 	})
-	return file_api_probe_v1_probe_proto_rawDescData
+	return file_probe_v1_probe_proto_rawDescData
 }
 
-var file_api_probe_v1_probe_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
-var file_api_probe_v1_probe_proto_goTypes = []any{
+var file_probe_v1_probe_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
+var file_probe_v1_probe_proto_goTypes = []any{
 	(*DoProbeRequest)(nil),      // 0: api.probe.v1.DoProbeRequest
 	(*DoProbeReply)(nil),        // 1: api.probe.v1.DoProbeReply
 	(*HTTPExtra)(nil),           // 2: api.probe.v1.HTTPExtra
@@ -553,7 +553,7 @@ var file_api_probe_v1_probe_proto_goTypes = []any{
 	nil,                         // 5: api.probe.v1.DoProbeRequest.HeadersEntry
 	(*durationpb.Duration)(nil), // 6: google.protobuf.Duration
 }
-var file_api_probe_v1_probe_proto_depIdxs = []int32{
+var file_probe_v1_probe_proto_depIdxs = []int32{
 	5, // 0: api.probe.v1.DoProbeRequest.headers:type_name -> api.probe.v1.DoProbeRequest.HeadersEntry
 	6, // 1: api.probe.v1.DoProbeRequest.timeout:type_name -> google.protobuf.Duration
 	2, // 2: api.probe.v1.DoProbeReply.http_extra:type_name -> api.probe.v1.HTTPExtra
@@ -568,26 +568,26 @@ var file_api_probe_v1_probe_proto_depIdxs = []int32{
 	0, // [0:5] is the sub-list for field type_name
 }
 
-func init() { file_api_probe_v1_probe_proto_init() }
-func file_api_probe_v1_probe_proto_init() {
-	if File_api_probe_v1_probe_proto != nil {
+func init() { file_probe_v1_probe_proto_init() }
+func file_probe_v1_probe_proto_init() {
+	if File_probe_v1_probe_proto != nil {
 		return
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
-			RawDescriptor: unsafe.Slice(unsafe.StringData(file_api_probe_v1_probe_proto_rawDesc), len(file_api_probe_v1_probe_proto_rawDesc)),
+			RawDescriptor: unsafe.Slice(unsafe.StringData(file_probe_v1_probe_proto_rawDesc), len(file_probe_v1_probe_proto_rawDesc)),
 			NumEnums:      0,
 			NumMessages:   6,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
-		GoTypes:           file_api_probe_v1_probe_proto_goTypes,
-		DependencyIndexes: file_api_probe_v1_probe_proto_depIdxs,
-		MessageInfos:      file_api_probe_v1_probe_proto_msgTypes,
+		GoTypes:           file_probe_v1_probe_proto_goTypes,
+		DependencyIndexes: file_probe_v1_probe_proto_depIdxs,
+		MessageInfos:      file_probe_v1_probe_proto_msgTypes,
 	}.Build()
-	File_api_probe_v1_probe_proto = out.File
-	file_api_probe_v1_probe_proto_goTypes = nil
-	file_api_probe_v1_probe_proto_depIdxs = nil
+	File_probe_v1_probe_proto = out.File
+	file_probe_v1_probe_proto_goTypes = nil
+	file_probe_v1_probe_proto_depIdxs = nil
 }

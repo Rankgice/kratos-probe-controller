@@ -2,7 +2,7 @@
 // versions:
 // - protoc-gen-go-http v2.9.2
 // - protoc             v6.33.4
-// source: api/probe/v1/probe.proto
+// source: probe/v1/probe.proto
 
 package v1
 

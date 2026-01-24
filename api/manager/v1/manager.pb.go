@@ -2,7 +2,7 @@
 // versions:
 // 	protoc-gen-go v1.36.11
 // 	protoc        v6.33.4
-// source: api/manager/v1/manager.proto
+// source: manager/v1/manager.proto
 
 package v1
 
@@ -37,7 +37,7 @@ type CreateTaskRequest struct {
 
 func (x *CreateTaskRequest) Reset() {
 	*x = CreateTaskRequest{}
-	mi := &file_api_manager_v1_manager_proto_msgTypes[0]
+	mi := &file_manager_v1_manager_proto_msgTypes[0]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -49,7 +49,7 @@ func (x *CreateTaskRequest) String() string {
 func (*CreateTaskRequest) ProtoMessage() {}
 
 func (x *CreateTaskRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_manager_v1_manager_proto_msgTypes[0]
+	mi := &file_manager_v1_manager_proto_msgTypes[0]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -62,7 +62,7 @@ func (x *CreateTaskRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateTaskRequest.ProtoReflect.Descriptor instead.
 func (*CreateTaskRequest) Descriptor() ([]byte, []int) {
-	return file_api_manager_v1_manager_proto_rawDescGZIP(), []int{0}
+	return file_manager_v1_manager_proto_rawDescGZIP(), []int{0}
 }
 
 func (x *CreateTaskRequest) GetName() string {
@@ -117,7 +117,7 @@ type CreateTaskReply struct {
 
 func (x *CreateTaskReply) Reset() {
 	*x = CreateTaskReply{}
-	mi := &file_api_manager_v1_manager_proto_msgTypes[1]
+	mi := &file_manager_v1_manager_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -129,7 +129,7 @@ func (x *CreateTaskReply) String() string {
 func (*CreateTaskReply) ProtoMessage() {}
 
 func (x *CreateTaskReply) ProtoReflect() protoreflect.Message {
-	mi := &file_api_manager_v1_manager_proto_msgTypes[1]
+	mi := &file_manager_v1_manager_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -142,7 +142,7 @@ func (x *CreateTaskReply) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateTaskReply.ProtoReflect.Descriptor instead.
 func (*CreateTaskReply) Descriptor() ([]byte, []int) {
-	return file_api_manager_v1_manager_proto_rawDescGZIP(), []int{1}
+	return file_manager_v1_manager_proto_rawDescGZIP(), []int{1}
 }
 
 func (x *CreateTaskReply) GetId() int64 {
@@ -175,7 +175,7 @@ type UpdateTaskRequest struct {
 
 func (x *UpdateTaskRequest) Reset() {
 	*x = UpdateTaskRequest{}
-	mi := &file_api_manager_v1_manager_proto_msgTypes[2]
+	mi := &file_manager_v1_manager_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -187,7 +187,7 @@ func (x *UpdateTaskRequest) String() string {
 func (*UpdateTaskRequest) ProtoMessage() {}
 
 func (x *UpdateTaskRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_manager_v1_manager_proto_msgTypes[2]
+	mi := &file_manager_v1_manager_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -200,7 +200,7 @@ func (x *UpdateTaskRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateTaskRequest.ProtoReflect.Descriptor instead.
 func (*UpdateTaskRequest) Descriptor() ([]byte, []int) {
-	return file_api_manager_v1_manager_proto_rawDescGZIP(), []int{2}
+	return file_manager_v1_manager_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *UpdateTaskRequest) GetId() int64 {
@@ -268,7 +268,7 @@ type UpdateTaskReply struct {
 
 func (x *UpdateTaskReply) Reset() {
 	*x = UpdateTaskReply{}
-	mi := &file_api_manager_v1_manager_proto_msgTypes[3]
+	mi := &file_manager_v1_manager_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -280,7 +280,7 @@ func (x *UpdateTaskReply) String() string {
 func (*UpdateTaskReply) ProtoMessage() {}
 
 func (x *UpdateTaskReply) ProtoReflect() protoreflect.Message {
-	mi := &file_api_manager_v1_manager_proto_msgTypes[3]
+	mi := &file_manager_v1_manager_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -293,7 +293,7 @@ func (x *UpdateTaskReply) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateTaskReply.ProtoReflect.Descriptor instead.
 func (*UpdateTaskReply) Descriptor() ([]byte, []int) {
-	return file_api_manager_v1_manager_proto_rawDescGZIP(), []int{3}
+	return file_manager_v1_manager_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *UpdateTaskReply) GetSuccess() bool {
@@ -312,7 +312,7 @@ type DeleteTaskRequest struct {
 
 func (x *DeleteTaskRequest) Reset() {
 	*x = DeleteTaskRequest{}
-	mi := &file_api_manager_v1_manager_proto_msgTypes[4]
+	mi := &file_manager_v1_manager_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -324,7 +324,7 @@ func (x *DeleteTaskRequest) String() string {
 func (*DeleteTaskRequest) ProtoMessage() {}
 
 func (x *DeleteTaskRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_manager_v1_manager_proto_msgTypes[4]
+	mi := &file_manager_v1_manager_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -337,7 +337,7 @@ func (x *DeleteTaskRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteTaskRequest.ProtoReflect.Descriptor instead.
 func (*DeleteTaskRequest) Descriptor() ([]byte, []int) {
-	return file_api_manager_v1_manager_proto_rawDescGZIP(), []int{4}
+	return file_manager_v1_manager_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *DeleteTaskRequest) GetId() int64 {
@@ -356,7 +356,7 @@ type DeleteTaskReply struct {
 
 func (x *DeleteTaskReply) Reset() {
 	*x = DeleteTaskReply{}
-	mi := &file_api_manager_v1_manager_proto_msgTypes[5]
+	mi := &file_manager_v1_manager_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -368,7 +368,7 @@ func (x *DeleteTaskReply) String() string {
 func (*DeleteTaskReply) ProtoMessage() {}
 
 func (x *DeleteTaskReply) ProtoReflect() protoreflect.Message {
-	mi := &file_api_manager_v1_manager_proto_msgTypes[5]
+	mi := &file_manager_v1_manager_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -381,7 +381,7 @@ func (x *DeleteTaskReply) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteTaskReply.ProtoReflect.Descriptor instead.
 func (*DeleteTaskReply) Descriptor() ([]byte, []int) {
-	return file_api_manager_v1_manager_proto_rawDescGZIP(), []int{5}
+	return file_manager_v1_manager_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *DeleteTaskReply) GetSuccess() bool {
@@ -403,7 +403,7 @@ type ListTasksRequest struct {
 
 func (x *ListTasksRequest) Reset() {
 	*x = ListTasksRequest{}
-	mi := &file_api_manager_v1_manager_proto_msgTypes[6]
+	mi := &file_manager_v1_manager_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -415,7 +415,7 @@ func (x *ListTasksRequest) String() string {
 func (*ListTasksRequest) ProtoMessage() {}
 
 func (x *ListTasksRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_manager_v1_manager_proto_msgTypes[6]
+	mi := &file_manager_v1_manager_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -428,7 +428,7 @@ func (x *ListTasksRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListTasksRequest.ProtoReflect.Descriptor instead.
 func (*ListTasksRequest) Descriptor() ([]byte, []int) {
-	return file_api_manager_v1_manager_proto_rawDescGZIP(), []int{6}
+	return file_manager_v1_manager_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *ListTasksRequest) GetPage() int32 {
@@ -469,7 +469,7 @@ type ListTasksReply struct {
 
 func (x *ListTasksReply) Reset() {
 	*x = ListTasksReply{}
-	mi := &file_api_manager_v1_manager_proto_msgTypes[7]
+	mi := &file_manager_v1_manager_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -481,7 +481,7 @@ func (x *ListTasksReply) String() string {
 func (*ListTasksReply) ProtoMessage() {}
 
 func (x *ListTasksReply) ProtoReflect() protoreflect.Message {
-	mi := &file_api_manager_v1_manager_proto_msgTypes[7]
+	mi := &file_manager_v1_manager_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -494,7 +494,7 @@ func (x *ListTasksReply) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListTasksReply.ProtoReflect.Descriptor instead.
 func (*ListTasksReply) Descriptor() ([]byte, []int) {
-	return file_api_manager_v1_manager_proto_rawDescGZIP(), []int{7}
+	return file_manager_v1_manager_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *ListTasksReply) GetTasks() []*ListTasksReply_Task {
@@ -525,7 +525,7 @@ type GetProbeHistoryRequest struct {
 
 func (x *GetProbeHistoryRequest) Reset() {
 	*x = GetProbeHistoryRequest{}
-	mi := &file_api_manager_v1_manager_proto_msgTypes[8]
+	mi := &file_manager_v1_manager_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -537,7 +537,7 @@ func (x *GetProbeHistoryRequest) String() string {
 func (*GetProbeHistoryRequest) ProtoMessage() {}
 
 func (x *GetProbeHistoryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_manager_v1_manager_proto_msgTypes[8]
+	mi := &file_manager_v1_manager_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -550,7 +550,7 @@ func (x *GetProbeHistoryRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetProbeHistoryRequest.ProtoReflect.Descriptor instead.
 func (*GetProbeHistoryRequest) Descriptor() ([]byte, []int) {
-	return file_api_manager_v1_manager_proto_rawDescGZIP(), []int{8}
+	return file_manager_v1_manager_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *GetProbeHistoryRequest) GetTaskId() int64 {
@@ -605,7 +605,7 @@ type GetProbeHistoryReply struct {
 
 func (x *GetProbeHistoryReply) Reset() {
 	*x = GetProbeHistoryReply{}
-	mi := &file_api_manager_v1_manager_proto_msgTypes[9]
+	mi := &file_manager_v1_manager_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -617,7 +617,7 @@ func (x *GetProbeHistoryReply) String() string {
 func (*GetProbeHistoryReply) ProtoMessage() {}
 
 func (x *GetProbeHistoryReply) ProtoReflect() protoreflect.Message {
-	mi := &file_api_manager_v1_manager_proto_msgTypes[9]
+	mi := &file_manager_v1_manager_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -630,7 +630,7 @@ func (x *GetProbeHistoryReply) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetProbeHistoryReply.ProtoReflect.Descriptor instead.
 func (*GetProbeHistoryReply) Descriptor() ([]byte, []int) {
-	return file_api_manager_v1_manager_proto_rawDescGZIP(), []int{9}
+	return file_manager_v1_manager_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *GetProbeHistoryReply) GetRecords() []*GetProbeHistoryReply_Record {
@@ -660,7 +660,7 @@ type CreateAlertRuleRequest struct {
 
 func (x *CreateAlertRuleRequest) Reset() {
 	*x = CreateAlertRuleRequest{}
-	mi := &file_api_manager_v1_manager_proto_msgTypes[10]
+	mi := &file_manager_v1_manager_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -672,7 +672,7 @@ func (x *CreateAlertRuleRequest) String() string {
 func (*CreateAlertRuleRequest) ProtoMessage() {}
 
 func (x *CreateAlertRuleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_manager_v1_manager_proto_msgTypes[10]
+	mi := &file_manager_v1_manager_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -685,7 +685,7 @@ func (x *CreateAlertRuleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateAlertRuleRequest.ProtoReflect.Descriptor instead.
 func (*CreateAlertRuleRequest) Descriptor() ([]byte, []int) {
-	return file_api_manager_v1_manager_proto_rawDescGZIP(), []int{10}
+	return file_manager_v1_manager_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *CreateAlertRuleRequest) GetTaskId() int64 {
@@ -733,7 +733,7 @@ type CreateAlertRuleReply struct {
 
 func (x *CreateAlertRuleReply) Reset() {
 	*x = CreateAlertRuleReply{}
-	mi := &file_api_manager_v1_manager_proto_msgTypes[11]
+	mi := &file_manager_v1_manager_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -745,7 +745,7 @@ func (x *CreateAlertRuleReply) String() string {
 func (*CreateAlertRuleReply) ProtoMessage() {}
 
 func (x *CreateAlertRuleReply) ProtoReflect() protoreflect.Message {
-	mi := &file_api_manager_v1_manager_proto_msgTypes[11]
+	mi := &file_manager_v1_manager_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -758,7 +758,7 @@ func (x *CreateAlertRuleReply) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateAlertRuleReply.ProtoReflect.Descriptor instead.
 func (*CreateAlertRuleReply) Descriptor() ([]byte, []int) {
-	return file_api_manager_v1_manager_proto_rawDescGZIP(), []int{11}
+	return file_manager_v1_manager_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *CreateAlertRuleReply) GetId() int64 {
@@ -789,7 +789,7 @@ type UpdateAlertRuleRequest struct {
 
 func (x *UpdateAlertRuleRequest) Reset() {
 	*x = UpdateAlertRuleRequest{}
-	mi := &file_api_manager_v1_manager_proto_msgTypes[12]
+	mi := &file_manager_v1_manager_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -801,7 +801,7 @@ func (x *UpdateAlertRuleRequest) String() string {
 func (*UpdateAlertRuleRequest) ProtoMessage() {}
 
 func (x *UpdateAlertRuleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_manager_v1_manager_proto_msgTypes[12]
+	mi := &file_manager_v1_manager_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -814,7 +814,7 @@ func (x *UpdateAlertRuleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateAlertRuleRequest.ProtoReflect.Descriptor instead.
 func (*UpdateAlertRuleRequest) Descriptor() ([]byte, []int) {
-	return file_api_manager_v1_manager_proto_rawDescGZIP(), []int{12}
+	return file_manager_v1_manager_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *UpdateAlertRuleRequest) GetId() int64 {
@@ -868,7 +868,7 @@ type UpdateAlertRuleReply struct {
 
 func (x *UpdateAlertRuleReply) Reset() {
 	*x = UpdateAlertRuleReply{}
-	mi := &file_api_manager_v1_manager_proto_msgTypes[13]
+	mi := &file_manager_v1_manager_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -880,7 +880,7 @@ func (x *UpdateAlertRuleReply) String() string {
 func (*UpdateAlertRuleReply) ProtoMessage() {}
 
 func (x *UpdateAlertRuleReply) ProtoReflect() protoreflect.Message {
-	mi := &file_api_manager_v1_manager_proto_msgTypes[13]
+	mi := &file_manager_v1_manager_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -893,7 +893,7 @@ func (x *UpdateAlertRuleReply) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateAlertRuleReply.ProtoReflect.Descriptor instead.
 func (*UpdateAlertRuleReply) Descriptor() ([]byte, []int) {
-	return file_api_manager_v1_manager_proto_rawDescGZIP(), []int{13}
+	return file_manager_v1_manager_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *UpdateAlertRuleReply) GetSuccess() bool {
@@ -912,7 +912,7 @@ type DeleteAlertRuleRequest struct {
 
 func (x *DeleteAlertRuleRequest) Reset() {
 	*x = DeleteAlertRuleRequest{}
-	mi := &file_api_manager_v1_manager_proto_msgTypes[14]
+	mi := &file_manager_v1_manager_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -924,7 +924,7 @@ func (x *DeleteAlertRuleRequest) String() string {
 func (*DeleteAlertRuleRequest) ProtoMessage() {}
 
 func (x *DeleteAlertRuleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_manager_v1_manager_proto_msgTypes[14]
+	mi := &file_manager_v1_manager_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -937,7 +937,7 @@ func (x *DeleteAlertRuleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteAlertRuleRequest.ProtoReflect.Descriptor instead.
 func (*DeleteAlertRuleRequest) Descriptor() ([]byte, []int) {
-	return file_api_manager_v1_manager_proto_rawDescGZIP(), []int{14}
+	return file_manager_v1_manager_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *DeleteAlertRuleRequest) GetId() int64 {
@@ -956,7 +956,7 @@ type DeleteAlertRuleReply struct {
 
 func (x *DeleteAlertRuleReply) Reset() {
 	*x = DeleteAlertRuleReply{}
-	mi := &file_api_manager_v1_manager_proto_msgTypes[15]
+	mi := &file_manager_v1_manager_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -968,7 +968,7 @@ func (x *DeleteAlertRuleReply) String() string {
 func (*DeleteAlertRuleReply) ProtoMessage() {}
 
 func (x *DeleteAlertRuleReply) ProtoReflect() protoreflect.Message {
-	mi := &file_api_manager_v1_manager_proto_msgTypes[15]
+	mi := &file_manager_v1_manager_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -981,7 +981,7 @@ func (x *DeleteAlertRuleReply) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteAlertRuleReply.ProtoReflect.Descriptor instead.
 func (*DeleteAlertRuleReply) Descriptor() ([]byte, []int) {
-	return file_api_manager_v1_manager_proto_rawDescGZIP(), []int{15}
+	return file_manager_v1_manager_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *DeleteAlertRuleReply) GetSuccess() bool {
@@ -1000,7 +1000,7 @@ type ListAlertRulesRequest struct {
 
 func (x *ListAlertRulesRequest) Reset() {
 	*x = ListAlertRulesRequest{}
-	mi := &file_api_manager_v1_manager_proto_msgTypes[16]
+	mi := &file_manager_v1_manager_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1012,7 +1012,7 @@ func (x *ListAlertRulesRequest) String() string {
 func (*ListAlertRulesRequest) ProtoMessage() {}
 
 func (x *ListAlertRulesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_manager_v1_manager_proto_msgTypes[16]
+	mi := &file_manager_v1_manager_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1025,7 +1025,7 @@ func (x *ListAlertRulesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListAlertRulesRequest.ProtoReflect.Descriptor instead.
 func (*ListAlertRulesRequest) Descriptor() ([]byte, []int) {
-	return file_api_manager_v1_manager_proto_rawDescGZIP(), []int{16}
+	return file_manager_v1_manager_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *ListAlertRulesRequest) GetTaskId() int64 {
@@ -1044,7 +1044,7 @@ type ListAlertRulesReply struct {
 
 func (x *ListAlertRulesReply) Reset() {
 	*x = ListAlertRulesReply{}
-	mi := &file_api_manager_v1_manager_proto_msgTypes[17]
+	mi := &file_manager_v1_manager_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1056,7 +1056,7 @@ func (x *ListAlertRulesReply) String() string {
 func (*ListAlertRulesReply) ProtoMessage() {}
 
 func (x *ListAlertRulesReply) ProtoReflect() protoreflect.Message {
-	mi := &file_api_manager_v1_manager_proto_msgTypes[17]
+	mi := &file_manager_v1_manager_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1069,7 +1069,7 @@ func (x *ListAlertRulesReply) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListAlertRulesReply.ProtoReflect.Descriptor instead.
 func (*ListAlertRulesReply) Descriptor() ([]byte, []int) {
-	return file_api_manager_v1_manager_proto_rawDescGZIP(), []int{17}
+	return file_manager_v1_manager_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *ListAlertRulesReply) GetRules() []*ListAlertRulesReply_AlertRule {
@@ -1095,7 +1095,7 @@ type ListTasksReply_Task struct {
 
 func (x *ListTasksReply_Task) Reset() {
 	*x = ListTasksReply_Task{}
-	mi := &file_api_manager_v1_manager_proto_msgTypes[18]
+	mi := &file_manager_v1_manager_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1107,7 +1107,7 @@ func (x *ListTasksReply_Task) String() string {
 func (*ListTasksReply_Task) ProtoMessage() {}
 
 func (x *ListTasksReply_Task) ProtoReflect() protoreflect.Message {
-	mi := &file_api_manager_v1_manager_proto_msgTypes[18]
+	mi := &file_manager_v1_manager_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1120,7 +1120,7 @@ func (x *ListTasksReply_Task) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListTasksReply_Task.ProtoReflect.Descriptor instead.
 func (*ListTasksReply_Task) Descriptor() ([]byte, []int) {
-	return file_api_manager_v1_manager_proto_rawDescGZIP(), []int{7, 0}
+	return file_manager_v1_manager_proto_rawDescGZIP(), []int{7, 0}
 }
 
 func (x *ListTasksReply_Task) GetId() int64 {
@@ -1196,7 +1196,7 @@ type GetProbeHistoryReply_Record struct {
 
 func (x *GetProbeHistoryReply_Record) Reset() {
 	*x = GetProbeHistoryReply_Record{}
-	mi := &file_api_manager_v1_manager_proto_msgTypes[19]
+	mi := &file_manager_v1_manager_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1208,7 +1208,7 @@ func (x *GetProbeHistoryReply_Record) String() string {
 func (*GetProbeHistoryReply_Record) ProtoMessage() {}
 
 func (x *GetProbeHistoryReply_Record) ProtoReflect() protoreflect.Message {
-	mi := &file_api_manager_v1_manager_proto_msgTypes[19]
+	mi := &file_manager_v1_manager_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1221,7 +1221,7 @@ func (x *GetProbeHistoryReply_Record) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetProbeHistoryReply_Record.ProtoReflect.Descriptor instead.
 func (*GetProbeHistoryReply_Record) Descriptor() ([]byte, []int) {
-	return file_api_manager_v1_manager_proto_rawDescGZIP(), []int{9, 0}
+	return file_manager_v1_manager_proto_rawDescGZIP(), []int{9, 0}
 }
 
 func (x *GetProbeHistoryReply_Record) GetId() int64 {
@@ -1302,7 +1302,7 @@ type ListAlertRulesReply_AlertRule struct {
 
 func (x *ListAlertRulesReply_AlertRule) Reset() {
 	*x = ListAlertRulesReply_AlertRule{}
-	mi := &file_api_manager_v1_manager_proto_msgTypes[20]
+	mi := &file_manager_v1_manager_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1314,7 +1314,7 @@ func (x *ListAlertRulesReply_AlertRule) String() string {
 func (*ListAlertRulesReply_AlertRule) ProtoMessage() {}
 
 func (x *ListAlertRulesReply_AlertRule) ProtoReflect() protoreflect.Message {
-	mi := &file_api_manager_v1_manager_proto_msgTypes[20]
+	mi := &file_manager_v1_manager_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1327,7 +1327,7 @@ func (x *ListAlertRulesReply_AlertRule) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListAlertRulesReply_AlertRule.ProtoReflect.Descriptor instead.
 func (*ListAlertRulesReply_AlertRule) Descriptor() ([]byte, []int) {
-	return file_api_manager_v1_manager_proto_rawDescGZIP(), []int{17, 0}
+	return file_manager_v1_manager_proto_rawDescGZIP(), []int{17, 0}
 }
 
 func (x *ListAlertRulesReply_AlertRule) GetId() int64 {
@@ -1379,11 +1379,11 @@ func (x *ListAlertRulesReply_AlertRule) GetIsEnabled() int32 {
 	return 0
 }
 
-var File_api_manager_v1_manager_proto protoreflect.FileDescriptor
+var File_manager_v1_manager_proto protoreflect.FileDescriptor
 
-const file_api_manager_v1_manager_proto_rawDesc = "" +
+const file_manager_v1_manager_proto_rawDesc = "" +
 	"\n" +
-	"\x1capi/manager/v1/manager.proto\x12\x0eapi.manager.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xb4\x01\n" +
+	"\x18manager/v1/manager.proto\x12\x0eapi.manager.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xb4\x01\n" +
 	"\x11CreateTaskRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x10\n" +
 	"\x03url\x18\x02 \x01(\tR\x03url\x12\x16\n" +
@@ -1506,19 +1506,19 @@ const file_api_manager_v1_manager_proto_rawDesc = "" +
 	"\x0eListAlertRules\x12%.api.manager.v1.ListAlertRulesRequest\x1a#.api.manager.v1.ListAlertRulesReply\"\x1f\x82\xd3\xe4\x93\x02\x19\x12\x17/manager/v1/alert-rulesB+Z)kratos-probe-controller/api/manager/v1;v1b\x06proto3"
 
 var (
-	file_api_manager_v1_manager_proto_rawDescOnce sync.Once
-	file_api_manager_v1_manager_proto_rawDescData []byte
+	file_manager_v1_manager_proto_rawDescOnce sync.Once
+	file_manager_v1_manager_proto_rawDescData []byte
 )
 
-func file_api_manager_v1_manager_proto_rawDescGZIP() []byte {
-	file_api_manager_v1_manager_proto_rawDescOnce.Do(func() {
-		file_api_manager_v1_manager_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_api_manager_v1_manager_proto_rawDesc), len(file_api_manager_v1_manager_proto_rawDesc)))
+func file_manager_v1_manager_proto_rawDescGZIP() []byte {
+	file_manager_v1_manager_proto_rawDescOnce.Do(func() {
+		file_manager_v1_manager_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_manager_v1_manager_proto_rawDesc), len(file_manager_v1_manager_proto_rawDesc)))
 	})
-	return file_api_manager_v1_manager_proto_rawDescData
+	return file_manager_v1_manager_proto_rawDescData
 }
 
-var file_api_manager_v1_manager_proto_msgTypes = make([]protoimpl.MessageInfo, 21)
-var file_api_manager_v1_manager_proto_goTypes = []any{
+var file_manager_v1_manager_proto_msgTypes = make([]protoimpl.MessageInfo, 21)
+var file_manager_v1_manager_proto_goTypes = []any{
 	(*CreateTaskRequest)(nil),             // 0: api.manager.v1.CreateTaskRequest
 	(*CreateTaskReply)(nil),               // 1: api.manager.v1.CreateTaskReply
 	(*UpdateTaskRequest)(nil),             // 2: api.manager.v1.UpdateTaskRequest
@@ -1542,7 +1542,7 @@ var file_api_manager_v1_manager_proto_goTypes = []any{
 	(*ListAlertRulesReply_AlertRule)(nil), // 20: api.manager.v1.ListAlertRulesReply.AlertRule
 	(*timestamppb.Timestamp)(nil),         // 21: google.protobuf.Timestamp
 }
-var file_api_manager_v1_manager_proto_depIdxs = []int32{
+var file_manager_v1_manager_proto_depIdxs = []int32{
 	18, // 0: api.manager.v1.ListTasksReply.tasks:type_name -> api.manager.v1.ListTasksReply.Task
 	21, // 1: api.manager.v1.GetProbeHistoryRequest.start_time:type_name -> google.protobuf.Timestamp
 	21, // 2: api.manager.v1.GetProbeHistoryRequest.end_time:type_name -> google.protobuf.Timestamp
@@ -1575,26 +1575,26 @@ var file_api_manager_v1_manager_proto_depIdxs = []int32{
 	0,  // [0:7] is the sub-list for field type_name
 }
 
-func init() { file_api_manager_v1_manager_proto_init() }
-func file_api_manager_v1_manager_proto_init() {
-	if File_api_manager_v1_manager_proto != nil {
+func init() { file_manager_v1_manager_proto_init() }
+func file_manager_v1_manager_proto_init() {
+	if File_manager_v1_manager_proto != nil {
 		return
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
-			RawDescriptor: unsafe.Slice(unsafe.StringData(file_api_manager_v1_manager_proto_rawDesc), len(file_api_manager_v1_manager_proto_rawDesc)),
+			RawDescriptor: unsafe.Slice(unsafe.StringData(file_manager_v1_manager_proto_rawDesc), len(file_manager_v1_manager_proto_rawDesc)),
 			NumEnums:      0,
 			NumMessages:   21,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
-		GoTypes:           file_api_manager_v1_manager_proto_goTypes,
-		DependencyIndexes: file_api_manager_v1_manager_proto_depIdxs,
-		MessageInfos:      file_api_manager_v1_manager_proto_msgTypes,
+		GoTypes:           file_manager_v1_manager_proto_goTypes,
+		DependencyIndexes: file_manager_v1_manager_proto_depIdxs,
+		MessageInfos:      file_manager_v1_manager_proto_msgTypes,
 	}.Build()
-	File_api_manager_v1_manager_proto = out.File
-	file_api_manager_v1_manager_proto_goTypes = nil
-	file_api_manager_v1_manager_proto_depIdxs = nil
+	File_manager_v1_manager_proto = out.File
+	file_manager_v1_manager_proto_goTypes = nil
+	file_manager_v1_manager_proto_depIdxs = nil
 }

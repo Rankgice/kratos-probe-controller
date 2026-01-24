@@ -4,6 +4,7 @@ package alert
 import (
 	"encoding/json"
 	"fmt"
+	"kratos-probe-controller/internal/conf"
 	"net/smtp"
 	"strings"
 
@@ -12,14 +13,14 @@ import (
 
 // EmailNotifier 邮件通知器
 type EmailNotifier struct {
-	smtpConfig SMTPConfig // 从配置文件读取的 SMTP 配置
+	smtpConfig *conf.Alert_SMTP // 从配置文件读取的 SMTP 配置
 	log        *log.Helper
 }
 
 // NewEmailNotifier 创建邮件通知器
-func NewEmailNotifier(smtpConfig SMTPConfig, logger log.Logger) *EmailNotifier {
+func NewEmailNotifier(config *conf.Bootstrap, logger log.Logger) *EmailNotifier {
 	return &EmailNotifier{
-		smtpConfig: smtpConfig,
+		smtpConfig: config.Alert.Smtp,
 		log:        log.NewHelper(logger),
 	}
 }

@@ -3,9 +3,225 @@
 
 openapi: 3.0.3
 info:
-    title: ProbeService API
+    title: ""
     version: 0.0.1
 paths:
+    /manager/v1/alert-rules:
+        get:
+            tags:
+                - ManagerService
+            description: 获取告警规则列表
+            operationId: ManagerService_ListAlertRules
+            parameters:
+                - name: taskId
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.manager.v1.ListAlertRulesReply'
+        post:
+            tags:
+                - ManagerService
+            description: 创建告警规则
+            operationId: ManagerService_CreateAlertRule
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.manager.v1.CreateAlertRuleRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.manager.v1.CreateAlertRuleReply'
+    /manager/v1/alert-rules/{id}:
+        put:
+            tags:
+                - ManagerService
+            description: 更新告警规则
+            operationId: ManagerService_UpdateAlertRule
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.manager.v1.UpdateAlertRuleRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.manager.v1.UpdateAlertRuleReply'
+        delete:
+            tags:
+                - ManagerService
+            description: 删除告警规则
+            operationId: ManagerService_DeleteAlertRule
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.manager.v1.DeleteAlertRuleReply'
+    /manager/v1/history:
+        get:
+            tags:
+                - ManagerService
+            description: 获取探测历史数据（支持分页和筛选）
+            operationId: ManagerService_GetProbeHistory
+            parameters:
+                - name: taskId
+                  in: query
+                  schema:
+                    type: string
+                - name: status
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: page
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: startTime
+                  in: query
+                  schema:
+                    type: string
+                    format: date-time
+                - name: endTime
+                  in: query
+                  schema:
+                    type: string
+                    format: date-time
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.manager.v1.GetProbeHistoryReply'
+    /manager/v1/tasks:
+        get:
+            tags:
+                - ManagerService
+            description: 获取任务列表（支持分页和筛选）
+            operationId: ManagerService_ListTasks
+            parameters:
+                - name: page
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: name
+                  in: query
+                  schema:
+                    type: string
+                - name: status
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.manager.v1.ListTasksReply'
+        post:
+            tags:
+                - ManagerService
+            description: 创建探测任务
+            operationId: ManagerService_CreateTask
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.manager.v1.CreateTaskRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.manager.v1.CreateTaskReply'
+    /manager/v1/tasks/{id}:
+        put:
+            tags:
+                - ManagerService
+            description: 更新探测任务
+            operationId: ManagerService_UpdateTask
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.manager.v1.UpdateTaskRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.manager.v1.UpdateTaskReply'
+        delete:
+            tags:
+                - ManagerService
+            description: 删除探测任务（同时删除关联的告警规则和日志）
+            operationId: ManagerService_DeleteTask
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.manager.v1.DeleteTaskReply'
     /probe/v1/do:
         post:
             tags:
@@ -15,7 +231,7 @@ paths:
                 content:
                     application/json:
                         schema:
-                            $ref: '#/components/schemas/DoProbeRequest'
+                            $ref: '#/components/schemas/api.probe.v1.DoProbeRequest'
                 required: true
             responses:
                 "200":
@@ -23,16 +239,202 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/DoProbeReply'
-                default:
-                    description: Default error response
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/Status'
+                                $ref: '#/components/schemas/api.probe.v1.DoProbeReply'
 components:
     schemas:
-        DoProbeReply:
+        api.manager.v1.CreateAlertRuleReply:
+            type: object
+            properties:
+                id:
+                    type: string
+                message:
+                    type: string
+        api.manager.v1.CreateAlertRuleRequest:
+            type: object
+            properties:
+                taskId:
+                    type: string
+                conditionType:
+                    type: string
+                threshold:
+                    type: number
+                    format: double
+                channelType:
+                    type: string
+                channelConfig:
+                    type: string
+        api.manager.v1.CreateTaskReply:
+            type: object
+            properties:
+                id:
+                    type: string
+                message:
+                    type: string
+        api.manager.v1.CreateTaskRequest:
+            type: object
+            properties:
+                name:
+                    type: string
+                url:
+                    type: string
+                method:
+                    type: string
+                cronSpec:
+                    type: string
+                keywordCheck:
+                    type: string
+                timeoutSec:
+                    type: integer
+                    format: int32
+        api.manager.v1.DeleteAlertRuleReply:
+            type: object
+            properties:
+                success:
+                    type: boolean
+        api.manager.v1.DeleteTaskReply:
+            type: object
+            properties:
+                success:
+                    type: boolean
+        api.manager.v1.GetProbeHistoryReply:
+            type: object
+            properties:
+                records:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.manager.v1.GetProbeHistoryReply_Record'
+                total:
+                    type: string
+        api.manager.v1.GetProbeHistoryReply_Record:
+            type: object
+            properties:
+                id:
+                    type: string
+                taskId:
+                    type: string
+                taskName:
+                    type: string
+                statusCode:
+                    type: integer
+                    format: int32
+                latencyMs:
+                    type: string
+                errorMsg:
+                    type: string
+                isSuccess:
+                    type: integer
+                    format: int32
+                traceDetails:
+                    type: string
+                createdAt:
+                    type: string
+                    format: date-time
+        api.manager.v1.ListAlertRulesReply:
+            type: object
+            properties:
+                rules:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.manager.v1.ListAlertRulesReply_AlertRule'
+        api.manager.v1.ListAlertRulesReply_AlertRule:
+            type: object
+            properties:
+                id:
+                    type: string
+                taskId:
+                    type: string
+                conditionType:
+                    type: string
+                threshold:
+                    type: number
+                    format: double
+                channelType:
+                    type: string
+                channelConfig:
+                    type: string
+                isEnabled:
+                    type: integer
+                    format: int32
+        api.manager.v1.ListTasksReply:
+            type: object
+            properties:
+                tasks:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.manager.v1.ListTasksReply_Task'
+                total:
+                    type: string
+        api.manager.v1.ListTasksReply_Task:
+            type: object
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
+                url:
+                    type: string
+                method:
+                    type: string
+                cronSpec:
+                    type: string
+                timeoutSec:
+                    type: integer
+                    format: int32
+                status:
+                    type: integer
+                    format: int32
+                createdAt:
+                    type: string
+                    format: date-time
+        api.manager.v1.UpdateAlertRuleReply:
+            type: object
+            properties:
+                success:
+                    type: boolean
+        api.manager.v1.UpdateAlertRuleRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                conditionType:
+                    type: string
+                threshold:
+                    type: number
+                    format: double
+                channelType:
+                    type: string
+                channelConfig:
+                    type: string
+                isEnabled:
+                    type: integer
+                    format: int32
+        api.manager.v1.UpdateTaskReply:
+            type: object
+            properties:
+                success:
+                    type: boolean
+        api.manager.v1.UpdateTaskRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
+                url:
+                    type: string
+                method:
+                    type: string
+                cronSpec:
+                    type: string
+                keywordCheck:
+                    type: string
+                timeoutSec:
+                    type: integer
+                    format: int32
+                status:
+                    type: integer
+                    format: int32
+        api.probe.v1.DoProbeReply:
             type: object
             properties:
                 taskId:
@@ -53,13 +455,13 @@ components:
                     type: string
                 httpExtra:
                     allOf:
-                        - $ref: '#/components/schemas/HTTPExtra'
+                        - $ref: '#/components/schemas/api.probe.v1.HTTPExtra'
                     description: 三种探测类型的 Extra 数据（只会填充其中一个）
                 tcpExtra:
-                    $ref: '#/components/schemas/TCPExtra'
+                    $ref: '#/components/schemas/api.probe.v1.TCPExtra'
                 pingExtra:
-                    $ref: '#/components/schemas/PingExtra'
-        DoProbeRequest:
+                    $ref: '#/components/schemas/api.probe.v1.PingExtra'
+        api.probe.v1.DoProbeRequest:
             type: object
             properties:
                 taskId:
@@ -79,15 +481,7 @@ components:
                     type: string
                 keywordToCheck:
                     type: string
-        GoogleProtobufAny:
-            type: object
-            properties:
-                '@type':
-                    type: string
-                    description: The type of the serialized message.
-            additionalProperties: true
-            description: Contains an arbitrary serialized message along with a @type that describes the type of the serialized message.
-        HTTPExtra:
+        api.probe.v1.HTTPExtra:
             type: object
             properties:
                 statusCode:
@@ -109,7 +503,7 @@ components:
                 keywordMatched:
                     type: boolean
             description: HTTP/HTTPS 探测结果扩展数据
-        PingExtra:
+        api.probe.v1.PingExtra:
             type: object
             properties:
                 sent:
@@ -131,27 +525,12 @@ components:
                     type: number
                     format: double
             description: ICMP Ping 探测结果扩展数据
-        Status:
-            type: object
-            properties:
-                code:
-                    type: integer
-                    description: The status code, which should be an enum value of [google.rpc.Code][google.rpc.Code].
-                    format: int32
-                message:
-                    type: string
-                    description: A developer-facing error message, which should be in English. Any user-facing error message should be localized and sent in the [google.rpc.Status.details][google.rpc.Status.details] field, or localized by the client.
-                details:
-                    type: array
-                    items:
-                        $ref: '#/components/schemas/GoogleProtobufAny'
-                    description: A list of messages that carry the error details.  There is a common set of message types for APIs to use.
-            description: 'The `Status` type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by [gRPC](https://github.com/grpc). Each `Status` message contains three pieces of data: error code, error message, and error details. You can find out more about this error model and how to work with it in the [API Design Guide](https://cloud.google.com/apis/design/errors).'
-        TCPExtra:
+        api.probe.v1.TCPExtra:
             type: object
             properties:
                 remoteIp:
                     type: string
             description: TCP 探测结果扩展数据
 tags:
+    - name: ManagerService
     - name: ProbeService
