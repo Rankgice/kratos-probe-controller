@@ -12,6 +12,10 @@ type AlertEvent struct {
 	State     StateInfo  `json:"state"`
 	Reason    ReasonInfo `json:"reason"`
 	Metrics   Metrics    `json:"metrics"`
+
+	// 通知配置（从告警规则读取）
+	ChannelType   string `json:"-"` // webhook, email
+	ChannelConfig string `json:"-"` // JSON 配置
 }
 
 // TargetInfo 目标信息
@@ -41,18 +45,22 @@ type Metrics struct {
 	SslDays    int32 `json:"ssl_days"`
 }
 
-// WebhookConfig Webhook 配置
-type WebhookConfig struct {
+// WebhookRuleConfig Webhook 告警规则配置（存储在 ChannelConfig 中）
+type WebhookRuleConfig struct {
 	URL    string `json:"url"`
 	Secret string `json:"secret"`
 }
 
-// EmailConfig 邮件配置
-type EmailConfig struct {
-	SMTPHost string   `json:"smtp_host"`
-	SMTPPort int      `json:"smtp_port"`
-	Username string   `json:"username"`
-	Password string   `json:"password"`
-	From     string   `json:"from"`
-	To       []string `json:"to"`
+// EmailRuleConfig Email 告警规则配置（存储在 ChannelConfig 中）
+type EmailRuleConfig struct {
+	To []string `json:"to"` // 收件人列表
+}
+
+// SMTPConfig SMTP 发送配置（从配置文件读取）
+type SMTPConfig struct {
+	Host     string
+	Port     int
+	Username string
+	Password string
+	From     string // 发件人
 }

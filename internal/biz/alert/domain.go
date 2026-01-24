@@ -124,20 +124,13 @@ func (uc *AlertUsecase) dispatchAlert(rule *AlertRule, taskId int64, taskName, t
 			StatusCode: result.StatusCode,
 			SslDays:    result.SslDays,
 		},
+		// 从告警规则读取通知配置
+		ChannelType:   rule.ChannelType,
+		ChannelConfig: rule.ChannelConfig,
 	}
 
-	// 根据规则配置动态设置通知目标
-	uc.configureNotifier(rule, &event)
-
-	uc.log.Infof("Dispatching alert: %s - %s", event.EventID, event.EventType)
+	uc.log.Infof("Dispatching alert: %s - %s via %s", event.EventID, event.EventType, event.ChannelType)
 	uc.dispatcher.Dispatch(event)
-}
-
-// configureNotifier 配置通知器（根据规则的 ChannelConfig）
-func (uc *AlertUsecase) configureNotifier(rule *AlertRule, event *alertNotify.AlertEvent) {
-	// ChannelConfig 是 JSON 字符串，包含具体配置
-	// 这里只是记录日志，实际发送由 Dispatcher 处理
-	uc.log.Debugf("Alert channel: %s, config: %s", rule.ChannelType, rule.ChannelConfig)
 }
 
 // getStateFromResult 从结果获取状态
@@ -152,13 +145,13 @@ func getStateFromResult(result *probe_history.ProbeResult) string {
 func ParseChannelConfig(channelType, configJson string) (interface{}, error) {
 	switch channelType {
 	case "webhook":
-		var config alertNotify.WebhookConfig
+		var config alertNotify.WebhookRuleConfig
 		if err := json.Unmarshal([]byte(configJson), &config); err != nil {
 			return nil, err
 		}
 		return config, nil
 	case "email":
-		var config alertNotify.EmailConfig
+		var config alertNotify.EmailRuleConfig
 		if err := json.Unmarshal([]byte(configJson), &config); err != nil {
 			return nil, err
 		}

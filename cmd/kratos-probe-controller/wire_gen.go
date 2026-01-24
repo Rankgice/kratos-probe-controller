@@ -27,8 +27,8 @@ import (
 // Injectors from wire.go:
 
 // wireApp init kratos application.
-func wireApp(confServer *conf.Server, confData *conf.Data, logger log.Logger, r kratosRegistry.Discovery, registrar kratosRegistry.Registrar) (*kratos.App, func(), error) {
-	dataData, cleanup, err := data.NewData(confData, logger)
+func wireApp(bc *conf.Bootstrap, logger log.Logger, r kratosRegistry.Discovery, registrar kratosRegistry.Registrar) (*kratos.App, func(), error) {
+	dataData, cleanup, err := data.NewData(bc.Data, logger)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -38,38 +38,43 @@ func wireApp(confServer *conf.Server, confData *conf.Data, logger log.Logger, r 
 	probeHistoryRepo := data.NewProbeHistoryRepo(dataData, logger)
 	alertRepo := data.NewAlertRepo(dataData, logger)
 
-	// Registry Clients (远程微服务客户端)
+	// Registry Clients
 	agentClient := registry.NewAgentClient(logger, r)
-
-	// Agent Repo (使用 registry 客户端实现 biz 接口)
 	agentRepo := data.NewAgentRepo(agentClient, logger)
 
-	// 创建告警通知器（从配置读取，这里使用默认配置）
-	webhookNotifier := alert.NewWebhookNotifier(alert.WebhookConfig{
-		URL:    "", // 由告警规则配置
-		Secret: "",
-	}, logger)
-	emailNotifier := alert.NewEmailNotifier(alert.EmailConfig{
-		// 由告警规则配置
-	}, logger)
+	// 创建告警通知器
+	webhookNotifier := alert.NewWebhookNotifier(logger)
+
+	// SMTP 配置（从配置文件读取）
+	smtpConfig := alert.SMTPConfig{}
+	if bc.Alert != nil && bc.Alert.Smtp != nil {
+		smtpConfig = alert.SMTPConfig{
+			Host:     bc.Alert.Smtp.Host,
+			Port:     int(bc.Alert.Smtp.Port),
+			Username: bc.Alert.Smtp.Username,
+			Password: bc.Alert.Smtp.Password,
+			From:     bc.Alert.Smtp.From,
+		}
+	}
+	emailNotifier := alert.NewEmailNotifier(smtpConfig, logger)
 
 	// 创建通知管理器
-	notifierManager := alert.NewNotifierManager(logger, webhookNotifier, emailNotifier)
+	notifierManager := alert.NewNotifierManager(webhookNotifier, emailNotifier, logger)
 
 	// 创建告警分发器
 	alertDispatcher := alert.NewDispatcher(100, notifierManager, logger)
 
-	// UseCases (不再相互依赖)
+	// UseCases
 	alertUsecase := alertBiz.NewAlertUsecase(alertRepo, alertDispatcher, logger)
 	historyUsecase := probe_history.NewProbeHistoryUsecase(probeHistoryRepo, logger)
 	taskUsecase := task.NewTaskUsecase(taskRepo, agentRepo, logger)
 
-	// Services (编排多个 UseCase)
+	// Services
 	managerService := service.NewManagerService(taskUsecase, historyUsecase, alertUsecase, logger)
 
 	// Servers
-	grpcServer := server.NewGRPCServer(confServer, managerService, logger)
-	httpServer := server.NewHTTPServer(confServer, managerService, logger)
+	grpcServer := server.NewGRPCServer(bc.Server, managerService, logger)
+	httpServer := server.NewHTTPServer(bc.Server, managerService, logger)
 	schedulerServer := server.NewSchedulerServer(managerService, logger)
 
 	app := newApp(logger, grpcServer, httpServer, schedulerServer, registrar)

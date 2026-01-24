@@ -2,8 +2,6 @@
 package alert
 
 import (
-	"sync"
-
 	"github.com/go-kratos/kratos/v2/log"
 )
 
@@ -15,32 +13,37 @@ type Notifier interface {
 
 // NotifierManager 多通道管理器
 type NotifierManager struct {
-	notifiers []Notifier
-	log       *log.Helper
+	webhookNotifier *WebhookNotifier
+	emailNotifier   *EmailNotifier
+	log             *log.Helper
 }
 
 // NewNotifierManager 创建通知管理器
-func NewNotifierManager(logger log.Logger, notifiers ...Notifier) *NotifierManager {
+func NewNotifierManager(webhookNotifier *WebhookNotifier, emailNotifier *EmailNotifier, logger log.Logger) *NotifierManager {
 	return &NotifierManager{
-		notifiers: notifiers,
-		log:       log.NewHelper(logger),
+		webhookNotifier: webhookNotifier,
+		emailNotifier:   emailNotifier,
+		log:             log.NewHelper(logger),
 	}
 }
 
-// NotifyAll 并发发送到所有通道
-func (m *NotifierManager) NotifyAll(event AlertEvent) {
-	var wg sync.WaitGroup
-	for _, n := range m.notifiers {
-		notifier := n
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			if err := notifier.Notify(event); err != nil {
-				m.log.Errorf("Notifier [%s] failed: %v", notifier.Name(), err)
-			} else {
-				m.log.Infof("Notifier [%s] sent alert for event %s", notifier.Name(), event.EventID)
-			}
-		}()
+// Notify 根据事件的 ChannelType 发送通知
+func (m *NotifierManager) Notify(event AlertEvent) {
+	var notifier Notifier
+
+	switch event.ChannelType {
+	case "webhook":
+		notifier = m.webhookNotifier
+	case "email":
+		notifier = m.emailNotifier
+	default:
+		m.log.Warnf("Unknown channel type: %s", event.ChannelType)
+		return
 	}
-	wg.Wait()
+
+	if err := notifier.Notify(event); err != nil {
+		m.log.Errorf("Notifier [%s] failed: %v", notifier.Name(), err)
+	} else {
+		m.log.Infof("Notifier [%s] sent alert for event %s", notifier.Name(), event.EventID)
+	}
 }

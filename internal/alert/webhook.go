@@ -17,15 +17,13 @@ import (
 
 // WebhookNotifier Webhook 通知器
 type WebhookNotifier struct {
-	config WebhookConfig
 	client *http.Client
 	log    *log.Helper
 }
 
 // NewWebhookNotifier 创建 Webhook 通知器
-func NewWebhookNotifier(config WebhookConfig, logger log.Logger) *WebhookNotifier {
+func NewWebhookNotifier(logger log.Logger) *WebhookNotifier {
 	return &WebhookNotifier{
-		config: config,
 		client: &http.Client{Timeout: 10 * time.Second},
 		log:    log.NewHelper(logger),
 	}
@@ -36,7 +34,14 @@ func (w *WebhookNotifier) Name() string {
 }
 
 func (w *WebhookNotifier) Notify(event AlertEvent) error {
-	if w.config.URL == "" {
+	// 从告警规则配置中解析 Webhook 配置
+	var config WebhookRuleConfig
+	if err := json.Unmarshal([]byte(event.ChannelConfig), &config); err != nil {
+		return fmt.Errorf("parse webhook config failed: %w", err)
+	}
+
+	if config.URL == "" {
+		w.log.Warn("Webhook URL is empty, skip")
 		return nil
 	}
 
@@ -45,12 +50,12 @@ func (w *WebhookNotifier) Notify(event AlertEvent) error {
 		return fmt.Errorf("marshal event failed: %w", err)
 	}
 
-	signature := w.sign(body)
+	signature := w.sign(body, config.Secret)
 
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 
-	req, err := http.NewRequestWithContext(ctx, "POST", w.config.URL, bytes.NewReader(body))
+	req, err := http.NewRequestWithContext(ctx, "POST", config.URL, bytes.NewReader(body))
 	if err != nil {
 		return fmt.Errorf("create request failed: %w", err)
 	}
@@ -72,15 +77,16 @@ func (w *WebhookNotifier) Notify(event AlertEvent) error {
 		return fmt.Errorf("webhook returned status %d", resp.StatusCode)
 	}
 
+	w.log.Infof("Webhook sent to %s, status: %d", config.URL, resp.StatusCode)
 	return nil
 }
 
 // sign 对请求体签名
-func (w *WebhookNotifier) sign(body []byte) string {
-	if w.config.Secret == "" {
+func (w *WebhookNotifier) sign(body []byte, secret string) string {
+	if secret == "" {
 		return ""
 	}
-	mac := hmac.New(sha256.New, []byte(w.config.Secret))
+	mac := hmac.New(sha256.New, []byte(secret))
 	mac.Write(body)
 	return hex.EncodeToString(mac.Sum(nil))
 }

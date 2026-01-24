@@ -2,6 +2,7 @@
 package alert
 
 import (
+	"encoding/json"
 	"fmt"
 	"net/smtp"
 	"strings"
@@ -11,15 +12,15 @@ import (
 
 // EmailNotifier 邮件通知器
 type EmailNotifier struct {
-	config EmailConfig
-	log    *log.Helper
+	smtpConfig SMTPConfig // 从配置文件读取的 SMTP 配置
+	log        *log.Helper
 }
 
 // NewEmailNotifier 创建邮件通知器
-func NewEmailNotifier(config EmailConfig, logger log.Logger) *EmailNotifier {
+func NewEmailNotifier(smtpConfig SMTPConfig, logger log.Logger) *EmailNotifier {
 	return &EmailNotifier{
-		config: config,
-		log:    log.NewHelper(logger),
+		smtpConfig: smtpConfig,
+		log:        log.NewHelper(logger),
 	}
 }
 
@@ -28,7 +29,20 @@ func (e *EmailNotifier) Name() string {
 }
 
 func (e *EmailNotifier) Notify(event AlertEvent) error {
-	if e.config.SMTPHost == "" || len(e.config.To) == 0 {
+	// 检查 SMTP 配置
+	if e.smtpConfig.Host == "" {
+		e.log.Warn("SMTP not configured, skip email notification")
+		return nil
+	}
+
+	// 从告警规则配置中解析收件人
+	var config EmailRuleConfig
+	if err := json.Unmarshal([]byte(event.ChannelConfig), &config); err != nil {
+		return fmt.Errorf("parse email config failed: %w", err)
+	}
+
+	if len(config.To) == 0 {
+		e.log.Warn("No email recipients, skip")
 		return nil
 	}
 
@@ -36,23 +50,24 @@ func (e *EmailNotifier) Notify(event AlertEvent) error {
 	body := e.buildBody(event)
 
 	// 构建邮件内容
-	msg := e.buildMessage(subject, body)
+	msg := e.buildMessage(config.To, subject, body)
 
 	// SMTP 认证
 	auth := smtp.PlainAuth(
 		"",
-		e.config.Username,
-		e.config.Password,
-		e.config.SMTPHost,
+		e.smtpConfig.Username,
+		e.smtpConfig.Password,
+		e.smtpConfig.Host,
 	)
 
-	addr := fmt.Sprintf("%s:%d", e.config.SMTPHost, e.config.SMTPPort)
+	addr := fmt.Sprintf("%s:%d", e.smtpConfig.Host, e.smtpConfig.Port)
 
-	err := smtp.SendMail(addr, auth, e.config.From, e.config.To, msg)
+	err := smtp.SendMail(addr, auth, e.smtpConfig.From, config.To, msg)
 	if err != nil {
 		return fmt.Errorf("send email failed: %w", err)
 	}
 
+	e.log.Infof("Email sent to %v", config.To)
 	return nil
 }
 
@@ -124,10 +139,10 @@ func (e *EmailNotifier) buildBody(event AlertEvent) string {
 }
 
 // buildMessage 构建完整邮件消息
-func (e *EmailNotifier) buildMessage(subject, body string) []byte {
+func (e *EmailNotifier) buildMessage(to []string, subject, body string) []byte {
 	headers := make(map[string]string)
-	headers["From"] = e.config.From
-	headers["To"] = strings.Join(e.config.To, ",")
+	headers["From"] = e.smtpConfig.From
+	headers["To"] = strings.Join(to, ",")
 	headers["Subject"] = subject
 	headers["MIME-Version"] = "1.0"
 	headers["Content-Type"] = "text/plain; charset=UTF-8"

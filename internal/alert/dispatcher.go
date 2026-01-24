@@ -28,7 +28,7 @@ func NewDispatcher(queueSize int, manager *NotifierManager, logger log.Logger) *
 func (d *Dispatcher) Dispatch(event AlertEvent) {
 	select {
 	case d.queue <- event:
-		d.log.Debugf("Alert event dispatched: %s", event.EventID)
+		d.log.Debugf("Alert event dispatched: %s, channel: %s", event.EventID, event.ChannelType)
 	default:
 		d.log.Warnf("Alert queue full, dropping event: %s", event.EventID)
 	}
@@ -37,7 +37,7 @@ func (d *Dispatcher) Dispatch(event AlertEvent) {
 // run 消费队列并发送通知
 func (d *Dispatcher) run() {
 	for event := range d.queue {
-		d.manager.NotifyAll(event)
+		d.manager.Notify(event)
 	}
 }
 

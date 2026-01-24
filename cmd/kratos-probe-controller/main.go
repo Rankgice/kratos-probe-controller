@@ -107,7 +107,7 @@ func main() {
 	r := nacos.New(nacosClient)
 
 	// Pass r as both Registrar (for app) and Discovery (for agentRepo)
-	app, cleanup, err := wireApp(bc.Server, bc.Data, logger, r, r)
+	app, cleanup, err := wireApp(&bc, logger, r, r)
 	if err != nil {
 		panic(err)
 	}
