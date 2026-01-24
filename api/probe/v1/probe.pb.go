@@ -2,7 +2,7 @@
 // versions:
 // 	protoc-gen-go v1.36.11
 // 	protoc        v6.33.4
-// source: probe/v1/probe.proto
+// source: api/probe/v1/probe.proto
 
 package v1
 
@@ -11,7 +11,6 @@ import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	durationpb "google.golang.org/protobuf/types/known/durationpb"
-	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -25,22 +24,21 @@ const (
 )
 
 type DoProbeRequest struct {
-	state   protoimpl.MessageState `protogen:"open.v1"`
-	TaskId  int64                  `protobuf:"varint,1,opt,name=task_id,json=taskId,proto3" json:"task_id,omitempty"`
-	Url     string                 `protobuf:"bytes,2,opt,name=url,proto3" json:"url,omitempty"`
-	Method  string                 `protobuf:"bytes,3,opt,name=method,proto3" json:"method,omitempty"` // GET, POST, TCP, ICMP
-	Headers map[string]string      `protobuf:"bytes,4,rep,name=headers,proto3" json:"headers,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	Body    string                 `protobuf:"bytes,5,opt,name=body,proto3" json:"body,omitempty"`
-	Timeout *durationpb.Duration   `protobuf:"bytes,6,opt,name=timeout,proto3" json:"timeout,omitempty"`
-	// 验证规则
-	KeywordToCheck string `protobuf:"bytes,7,opt,name=keyword_to_check,json=keywordToCheck,proto3" json:"keyword_to_check,omitempty"` // 检查响应体是否包含此关键字
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	TaskId         int64                  `protobuf:"varint,1,opt,name=task_id,json=taskId,proto3" json:"task_id,omitempty"`
+	Url            string                 `protobuf:"bytes,2,opt,name=url,proto3" json:"url,omitempty"`
+	Method         string                 `protobuf:"bytes,3,opt,name=method,proto3" json:"method,omitempty"` // GET, POST, TCP, ICMP, PING
+	Headers        map[string]string      `protobuf:"bytes,4,rep,name=headers,proto3" json:"headers,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	Body           string                 `protobuf:"bytes,5,opt,name=body,proto3" json:"body,omitempty"`
+	Timeout        *durationpb.Duration   `protobuf:"bytes,6,opt,name=timeout,proto3" json:"timeout,omitempty"`
+	KeywordToCheck string                 `protobuf:"bytes,7,opt,name=keyword_to_check,json=keywordToCheck,proto3" json:"keyword_to_check,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
 
 func (x *DoProbeRequest) Reset() {
 	*x = DoProbeRequest{}
-	mi := &file_probe_v1_probe_proto_msgTypes[0]
+	mi := &file_api_probe_v1_probe_proto_msgTypes[0]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -52,7 +50,7 @@ func (x *DoProbeRequest) String() string {
 func (*DoProbeRequest) ProtoMessage() {}
 
 func (x *DoProbeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_probe_v1_probe_proto_msgTypes[0]
+	mi := &file_api_probe_v1_probe_proto_msgTypes[0]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -65,7 +63,7 @@ func (x *DoProbeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DoProbeRequest.ProtoReflect.Descriptor instead.
 func (*DoProbeRequest) Descriptor() ([]byte, []int) {
-	return file_probe_v1_probe_proto_rawDescGZIP(), []int{0}
+	return file_api_probe_v1_probe_proto_rawDescGZIP(), []int{0}
 }
 
 func (x *DoProbeRequest) GetTaskId() int64 {
@@ -118,22 +116,26 @@ func (x *DoProbeRequest) GetKeywordToCheck() string {
 }
 
 type DoProbeReply struct {
-	state      protoimpl.MessageState `protogen:"open.v1"`
-	TaskId     int64                  `protobuf:"varint,1,opt,name=task_id,json=taskId,proto3" json:"task_id,omitempty"`
-	StatusCode int32                  `protobuf:"varint,2,opt,name=status_code,json=statusCode,proto3" json:"status_code,omitempty"` // HTTP 状态码
-	LatencyMs  int64                  `protobuf:"varint,3,opt,name=latency_ms,json=latencyMs,proto3" json:"latency_ms,omitempty"`    // 总耗时
-	ErrorMsg   string                 `protobuf:"bytes,4,opt,name=error_msg,json=errorMsg,proto3" json:"error_msg,omitempty"`        // 错误信息 (包含阶段性错误，如 "DNS Error")
-	Timestamp  *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=timestamp,proto3" json:"timestamp,omitempty"`
-	AgentId    string                 `protobuf:"bytes,6,opt,name=agent_id,json=agentId,proto3" json:"agent_id,omitempty"`
-	// 高精度指标
-	Trace         *ProbeTrace `protobuf:"bytes,7,opt,name=trace,proto3" json:"trace,omitempty"`
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	TaskId    int64                  `protobuf:"varint,1,opt,name=task_id,json=taskId,proto3" json:"task_id,omitempty"`
+	ProbeType string                 `protobuf:"bytes,2,opt,name=probe_type,json=probeType,proto3" json:"probe_type,omitempty"`  // http, tcp, ping
+	Success   bool                   `protobuf:"varint,3,opt,name=success,proto3" json:"success,omitempty"`                      // 是否成功
+	LatencyMs int64                  `protobuf:"varint,4,opt,name=latency_ms,json=latencyMs,proto3" json:"latency_ms,omitempty"` // 总耗时
+	ErrorType string                 `protobuf:"bytes,5,opt,name=error_type,json=errorType,proto3" json:"error_type,omitempty"`  // 错误类型枚举
+	ErrorMsg  string                 `protobuf:"bytes,6,opt,name=error_msg,json=errorMsg,proto3" json:"error_msg,omitempty"`     // 错误信息
+	Timestamp int64                  `protobuf:"varint,7,opt,name=timestamp,proto3" json:"timestamp,omitempty"`                  // 探测完成时间戳
+	AgentId   string                 `protobuf:"bytes,8,opt,name=agent_id,json=agentId,proto3" json:"agent_id,omitempty"`
+	// 三种探测类型的 Extra 数据（只会填充其中一个）
+	HttpExtra     *HTTPExtra `protobuf:"bytes,10,opt,name=http_extra,json=httpExtra,proto3" json:"http_extra,omitempty"`
+	TcpExtra      *TCPExtra  `protobuf:"bytes,11,opt,name=tcp_extra,json=tcpExtra,proto3" json:"tcp_extra,omitempty"`
+	PingExtra     *PingExtra `protobuf:"bytes,12,opt,name=ping_extra,json=pingExtra,proto3" json:"ping_extra,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *DoProbeReply) Reset() {
 	*x = DoProbeReply{}
-	mi := &file_probe_v1_probe_proto_msgTypes[1]
+	mi := &file_api_probe_v1_probe_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -145,7 +147,7 @@ func (x *DoProbeReply) String() string {
 func (*DoProbeReply) ProtoMessage() {}
 
 func (x *DoProbeReply) ProtoReflect() protoreflect.Message {
-	mi := &file_probe_v1_probe_proto_msgTypes[1]
+	mi := &file_api_probe_v1_probe_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -158,7 +160,7 @@ func (x *DoProbeReply) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DoProbeReply.ProtoReflect.Descriptor instead.
 func (*DoProbeReply) Descriptor() ([]byte, []int) {
-	return file_probe_v1_probe_proto_rawDescGZIP(), []int{1}
+	return file_api_probe_v1_probe_proto_rawDescGZIP(), []int{1}
 }
 
 func (x *DoProbeReply) GetTaskId() int64 {
@@ -168,11 +170,18 @@ func (x *DoProbeReply) GetTaskId() int64 {
 	return 0
 }
 
-func (x *DoProbeReply) GetStatusCode() int32 {
+func (x *DoProbeReply) GetProbeType() string {
 	if x != nil {
-		return x.StatusCode
+		return x.ProbeType
 	}
-	return 0
+	return ""
+}
+
+func (x *DoProbeReply) GetSuccess() bool {
+	if x != nil {
+		return x.Success
+	}
+	return false
 }
 
 func (x *DoProbeReply) GetLatencyMs() int64 {
@@ -182,6 +191,13 @@ func (x *DoProbeReply) GetLatencyMs() int64 {
 	return 0
 }
 
+func (x *DoProbeReply) GetErrorType() string {
+	if x != nil {
+		return x.ErrorType
+	}
+	return ""
+}
+
 func (x *DoProbeReply) GetErrorMsg() string {
 	if x != nil {
 		return x.ErrorMsg
@@ -189,11 +205,11 @@ func (x *DoProbeReply) GetErrorMsg() string {
 	return ""
 }
 
-func (x *DoProbeReply) GetTimestamp() *timestamppb.Timestamp {
+func (x *DoProbeReply) GetTimestamp() int64 {
 	if x != nil {
 		return x.Timestamp
 	}
-	return nil
+	return 0
 }
 
 func (x *DoProbeReply) GetAgentId() string {
@@ -203,45 +219,57 @@ func (x *DoProbeReply) GetAgentId() string {
 	return ""
 }
 
-func (x *DoProbeReply) GetTrace() *ProbeTrace {
+func (x *DoProbeReply) GetHttpExtra() *HTTPExtra {
 	if x != nil {
-		return x.Trace
+		return x.HttpExtra
 	}
 	return nil
 }
 
-type ProbeTrace struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// HTTP 阶段耗时 (单位: ms)
-	DnsLookupMs        int64 `protobuf:"varint,1,opt,name=dns_lookup_ms,json=dnsLookupMs,proto3" json:"dns_lookup_ms,omitempty"`                      // DNS 解析耗时
-	TcpConnectionMs    int64 `protobuf:"varint,2,opt,name=tcp_connection_ms,json=tcpConnectionMs,proto3" json:"tcp_connection_ms,omitempty"`          // TCP 建连耗时
-	TlsHandshakeMs     int64 `protobuf:"varint,3,opt,name=tls_handshake_ms,json=tlsHandshakeMs,proto3" json:"tls_handshake_ms,omitempty"`             // TLS 握手耗时
-	ServerProcessingMs int64 `protobuf:"varint,4,opt,name=server_processing_ms,json=serverProcessingMs,proto3" json:"server_processing_ms,omitempty"` // 首字节时间 (TTFB)
-	ContentTransferMs  int64 `protobuf:"varint,5,opt,name=content_transfer_ms,json=contentTransferMs,proto3" json:"content_transfer_ms,omitempty"`    // 内容传输耗时
-	// 验证结果
-	KeywordMatched   bool  `protobuf:"varint,6,opt,name=keyword_matched,json=keywordMatched,proto3" json:"keyword_matched,omitempty"`         // 关键字是否匹配
-	SslDaysRemaining int32 `protobuf:"varint,7,opt,name=ssl_days_remaining,json=sslDaysRemaining,proto3" json:"ssl_days_remaining,omitempty"` // SSL 证书剩余天数 (-1 表示非 HTTPS 或 获取失败)
-	// ICMP/TCP 特有
-	PacketLossRate float32 `protobuf:"fixed32,8,opt,name=packet_loss_rate,json=packetLossRate,proto3" json:"packet_loss_rate,omitempty"` // 丢包率 (0.0 - 1.0)
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+func (x *DoProbeReply) GetTcpExtra() *TCPExtra {
+	if x != nil {
+		return x.TcpExtra
+	}
+	return nil
 }
 
-func (x *ProbeTrace) Reset() {
-	*x = ProbeTrace{}
-	mi := &file_probe_v1_probe_proto_msgTypes[2]
+func (x *DoProbeReply) GetPingExtra() *PingExtra {
+	if x != nil {
+		return x.PingExtra
+	}
+	return nil
+}
+
+// HTTP/HTTPS 探测结果扩展数据
+type HTTPExtra struct {
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	StatusCode       int32                  `protobuf:"varint,1,opt,name=status_code,json=statusCode,proto3" json:"status_code,omitempty"`                     // HTTP 状态码
+	ResponseSize     int64                  `protobuf:"varint,2,opt,name=response_size,json=responseSize,proto3" json:"response_size,omitempty"`               // 响应体大小
+	DnsLookupMs      int64                  `protobuf:"varint,3,opt,name=dns_lookup_ms,json=dnsLookupMs,proto3" json:"dns_lookup_ms,omitempty"`                // DNS 解析耗时
+	TcpConnectionMs  int64                  `protobuf:"varint,4,opt,name=tcp_connection_ms,json=tcpConnectionMs,proto3" json:"tcp_connection_ms,omitempty"`    // TCP 建连耗时
+	TlsHandshakeMs   int64                  `protobuf:"varint,5,opt,name=tls_handshake_ms,json=tlsHandshakeMs,proto3" json:"tls_handshake_ms,omitempty"`       // TLS 握手耗时
+	TtfbMs           int64                  `protobuf:"varint,6,opt,name=ttfb_ms,json=ttfbMs,proto3" json:"ttfb_ms,omitempty"`                                 // 首字节时间 (TTFB)
+	SslDaysRemaining int32                  `protobuf:"varint,7,opt,name=ssl_days_remaining,json=sslDaysRemaining,proto3" json:"ssl_days_remaining,omitempty"` // SSL 证书剩余天数
+	KeywordMatched   bool                   `protobuf:"varint,8,opt,name=keyword_matched,json=keywordMatched,proto3" json:"keyword_matched,omitempty"`         // 关键字是否匹配
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *HTTPExtra) Reset() {
+	*x = HTTPExtra{}
+	mi := &file_api_probe_v1_probe_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *ProbeTrace) String() string {
+func (x *HTTPExtra) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*ProbeTrace) ProtoMessage() {}
+func (*HTTPExtra) ProtoMessage() {}
 
-func (x *ProbeTrace) ProtoReflect() protoreflect.Message {
-	mi := &file_probe_v1_probe_proto_msgTypes[2]
+func (x *HTTPExtra) ProtoReflect() protoreflect.Message {
+	mi := &file_api_probe_v1_probe_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -252,72 +280,202 @@ func (x *ProbeTrace) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use ProbeTrace.ProtoReflect.Descriptor instead.
-func (*ProbeTrace) Descriptor() ([]byte, []int) {
-	return file_probe_v1_probe_proto_rawDescGZIP(), []int{2}
+// Deprecated: Use HTTPExtra.ProtoReflect.Descriptor instead.
+func (*HTTPExtra) Descriptor() ([]byte, []int) {
+	return file_api_probe_v1_probe_proto_rawDescGZIP(), []int{2}
 }
 
-func (x *ProbeTrace) GetDnsLookupMs() int64 {
+func (x *HTTPExtra) GetStatusCode() int32 {
+	if x != nil {
+		return x.StatusCode
+	}
+	return 0
+}
+
+func (x *HTTPExtra) GetResponseSize() int64 {
+	if x != nil {
+		return x.ResponseSize
+	}
+	return 0
+}
+
+func (x *HTTPExtra) GetDnsLookupMs() int64 {
 	if x != nil {
 		return x.DnsLookupMs
 	}
 	return 0
 }
 
-func (x *ProbeTrace) GetTcpConnectionMs() int64 {
+func (x *HTTPExtra) GetTcpConnectionMs() int64 {
 	if x != nil {
 		return x.TcpConnectionMs
 	}
 	return 0
 }
 
-func (x *ProbeTrace) GetTlsHandshakeMs() int64 {
+func (x *HTTPExtra) GetTlsHandshakeMs() int64 {
 	if x != nil {
 		return x.TlsHandshakeMs
 	}
 	return 0
 }
 
-func (x *ProbeTrace) GetServerProcessingMs() int64 {
+func (x *HTTPExtra) GetTtfbMs() int64 {
 	if x != nil {
-		return x.ServerProcessingMs
+		return x.TtfbMs
 	}
 	return 0
 }
 
-func (x *ProbeTrace) GetContentTransferMs() int64 {
-	if x != nil {
-		return x.ContentTransferMs
-	}
-	return 0
-}
-
-func (x *ProbeTrace) GetKeywordMatched() bool {
-	if x != nil {
-		return x.KeywordMatched
-	}
-	return false
-}
-
-func (x *ProbeTrace) GetSslDaysRemaining() int32 {
+func (x *HTTPExtra) GetSslDaysRemaining() int32 {
 	if x != nil {
 		return x.SslDaysRemaining
 	}
 	return 0
 }
 
-func (x *ProbeTrace) GetPacketLossRate() float32 {
+func (x *HTTPExtra) GetKeywordMatched() bool {
 	if x != nil {
-		return x.PacketLossRate
+		return x.KeywordMatched
+	}
+	return false
+}
+
+// TCP 探测结果扩展数据
+type TCPExtra struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	RemoteIp      string                 `protobuf:"bytes,1,opt,name=remote_ip,json=remoteIp,proto3" json:"remote_ip,omitempty"` // 远程 IP
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TCPExtra) Reset() {
+	*x = TCPExtra{}
+	mi := &file_api_probe_v1_probe_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TCPExtra) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TCPExtra) ProtoMessage() {}
+
+func (x *TCPExtra) ProtoReflect() protoreflect.Message {
+	mi := &file_api_probe_v1_probe_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TCPExtra.ProtoReflect.Descriptor instead.
+func (*TCPExtra) Descriptor() ([]byte, []int) {
+	return file_api_probe_v1_probe_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *TCPExtra) GetRemoteIp() string {
+	if x != nil {
+		return x.RemoteIp
+	}
+	return ""
+}
+
+// ICMP Ping 探测结果扩展数据
+type PingExtra struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Sent          int32                  `protobuf:"varint,1,opt,name=sent,proto3" json:"sent,omitempty"`                               // 发送包数
+	Received      int32                  `protobuf:"varint,2,opt,name=received,proto3" json:"received,omitempty"`                       // 接收包数
+	PacketLoss    int32                  `protobuf:"varint,3,opt,name=packet_loss,json=packetLoss,proto3" json:"packet_loss,omitempty"` // 丢包数
+	RttAvgMs      float64                `protobuf:"fixed64,4,opt,name=rtt_avg_ms,json=rttAvgMs,proto3" json:"rtt_avg_ms,omitempty"`    // 平均 RTT
+	RttMinMs      float64                `protobuf:"fixed64,5,opt,name=rtt_min_ms,json=rttMinMs,proto3" json:"rtt_min_ms,omitempty"`    // 最小 RTT
+	RttMaxMs      float64                `protobuf:"fixed64,6,opt,name=rtt_max_ms,json=rttMaxMs,proto3" json:"rtt_max_ms,omitempty"`    // 最大 RTT
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PingExtra) Reset() {
+	*x = PingExtra{}
+	mi := &file_api_probe_v1_probe_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PingExtra) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PingExtra) ProtoMessage() {}
+
+func (x *PingExtra) ProtoReflect() protoreflect.Message {
+	mi := &file_api_probe_v1_probe_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PingExtra.ProtoReflect.Descriptor instead.
+func (*PingExtra) Descriptor() ([]byte, []int) {
+	return file_api_probe_v1_probe_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *PingExtra) GetSent() int32 {
+	if x != nil {
+		return x.Sent
 	}
 	return 0
 }
 
-var File_probe_v1_probe_proto protoreflect.FileDescriptor
+func (x *PingExtra) GetReceived() int32 {
+	if x != nil {
+		return x.Received
+	}
+	return 0
+}
 
-const file_probe_v1_probe_proto_rawDesc = "" +
+func (x *PingExtra) GetPacketLoss() int32 {
+	if x != nil {
+		return x.PacketLoss
+	}
+	return 0
+}
+
+func (x *PingExtra) GetRttAvgMs() float64 {
+	if x != nil {
+		return x.RttAvgMs
+	}
+	return 0
+}
+
+func (x *PingExtra) GetRttMinMs() float64 {
+	if x != nil {
+		return x.RttMinMs
+	}
+	return 0
+}
+
+func (x *PingExtra) GetRttMaxMs() float64 {
+	if x != nil {
+		return x.RttMaxMs
+	}
+	return 0
+}
+
+var File_api_probe_v1_probe_proto protoreflect.FileDescriptor
+
+const file_api_probe_v1_probe_proto_rawDesc = "" +
 	"\n" +
-	"\x14probe/v1/probe.proto\x12\fapi.probe.v1\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1cgoogle/api/annotations.proto\"\xc7\x02\n" +
+	"\x18api/probe/v1/probe.proto\x12\fapi.probe.v1\x1a\x1egoogle/protobuf/duration.proto\x1a\x1cgoogle/api/annotations.proto\"\xc7\x02\n" +
 	"\x0eDoProbeRequest\x12\x17\n" +
 	"\atask_id\x18\x01 \x01(\x03R\x06taskId\x12\x10\n" +
 	"\x03url\x18\x02 \x01(\tR\x03url\x12\x16\n" +
@@ -328,85 +486,108 @@ const file_probe_v1_probe_proto_rawDesc = "" +
 	"\x10keyword_to_check\x18\a \x01(\tR\x0ekeywordToCheck\x1a:\n" +
 	"\fHeadersEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x89\x02\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x99\x03\n" +
 	"\fDoProbeReply\x12\x17\n" +
-	"\atask_id\x18\x01 \x01(\x03R\x06taskId\x12\x1f\n" +
-	"\vstatus_code\x18\x02 \x01(\x05R\n" +
-	"statusCode\x12\x1d\n" +
+	"\atask_id\x18\x01 \x01(\x03R\x06taskId\x12\x1d\n" +
 	"\n" +
-	"latency_ms\x18\x03 \x01(\x03R\tlatencyMs\x12\x1b\n" +
-	"\terror_msg\x18\x04 \x01(\tR\berrorMsg\x128\n" +
-	"\ttimestamp\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\ttimestamp\x12\x19\n" +
-	"\bagent_id\x18\x06 \x01(\tR\aagentId\x12.\n" +
-	"\x05trace\x18\a \x01(\v2\x18.api.probe.v1.ProbeTraceR\x05trace\"\xe9\x02\n" +
+	"probe_type\x18\x02 \x01(\tR\tprobeType\x12\x18\n" +
+	"\asuccess\x18\x03 \x01(\bR\asuccess\x12\x1d\n" +
 	"\n" +
-	"ProbeTrace\x12\"\n" +
-	"\rdns_lookup_ms\x18\x01 \x01(\x03R\vdnsLookupMs\x12*\n" +
-	"\x11tcp_connection_ms\x18\x02 \x01(\x03R\x0ftcpConnectionMs\x12(\n" +
-	"\x10tls_handshake_ms\x18\x03 \x01(\x03R\x0etlsHandshakeMs\x120\n" +
-	"\x14server_processing_ms\x18\x04 \x01(\x03R\x12serverProcessingMs\x12.\n" +
-	"\x13content_transfer_ms\x18\x05 \x01(\x03R\x11contentTransferMs\x12'\n" +
-	"\x0fkeyword_matched\x18\x06 \x01(\bR\x0ekeywordMatched\x12,\n" +
-	"\x12ssl_days_remaining\x18\a \x01(\x05R\x10sslDaysRemaining\x12(\n" +
-	"\x10packet_loss_rate\x18\b \x01(\x02R\x0epacketLossRate2l\n" +
+	"latency_ms\x18\x04 \x01(\x03R\tlatencyMs\x12\x1d\n" +
+	"\n" +
+	"error_type\x18\x05 \x01(\tR\terrorType\x12\x1b\n" +
+	"\terror_msg\x18\x06 \x01(\tR\berrorMsg\x12\x1c\n" +
+	"\ttimestamp\x18\a \x01(\x03R\ttimestamp\x12\x19\n" +
+	"\bagent_id\x18\b \x01(\tR\aagentId\x126\n" +
+	"\n" +
+	"http_extra\x18\n" +
+	" \x01(\v2\x17.api.probe.v1.HTTPExtraR\thttpExtra\x123\n" +
+	"\ttcp_extra\x18\v \x01(\v2\x16.api.probe.v1.TCPExtraR\btcpExtra\x126\n" +
+	"\n" +
+	"ping_extra\x18\f \x01(\v2\x17.api.probe.v1.PingExtraR\tpingExtra\"\xbb\x02\n" +
+	"\tHTTPExtra\x12\x1f\n" +
+	"\vstatus_code\x18\x01 \x01(\x05R\n" +
+	"statusCode\x12#\n" +
+	"\rresponse_size\x18\x02 \x01(\x03R\fresponseSize\x12\"\n" +
+	"\rdns_lookup_ms\x18\x03 \x01(\x03R\vdnsLookupMs\x12*\n" +
+	"\x11tcp_connection_ms\x18\x04 \x01(\x03R\x0ftcpConnectionMs\x12(\n" +
+	"\x10tls_handshake_ms\x18\x05 \x01(\x03R\x0etlsHandshakeMs\x12\x17\n" +
+	"\attfb_ms\x18\x06 \x01(\x03R\x06ttfbMs\x12,\n" +
+	"\x12ssl_days_remaining\x18\a \x01(\x05R\x10sslDaysRemaining\x12'\n" +
+	"\x0fkeyword_matched\x18\b \x01(\bR\x0ekeywordMatched\"'\n" +
+	"\bTCPExtra\x12\x1b\n" +
+	"\tremote_ip\x18\x01 \x01(\tR\bremoteIp\"\xb6\x01\n" +
+	"\tPingExtra\x12\x12\n" +
+	"\x04sent\x18\x01 \x01(\x05R\x04sent\x12\x1a\n" +
+	"\breceived\x18\x02 \x01(\x05R\breceived\x12\x1f\n" +
+	"\vpacket_loss\x18\x03 \x01(\x05R\n" +
+	"packetLoss\x12\x1c\n" +
+	"\n" +
+	"rtt_avg_ms\x18\x04 \x01(\x01R\brttAvgMs\x12\x1c\n" +
+	"\n" +
+	"rtt_min_ms\x18\x05 \x01(\x01R\brttMinMs\x12\x1c\n" +
+	"\n" +
+	"rtt_max_ms\x18\x06 \x01(\x01R\brttMaxMs2l\n" +
 	"\fProbeService\x12\\\n" +
-	"\aDoProbe\x12\x1c.api.probe.v1.DoProbeRequest\x1a\x1a.api.probe.v1.DoProbeReply\"\x17\x82\xd3\xe4\x93\x02\x11:\x01*\"\f/probe/v1/doB$Z\"kratos-probe-agent/api/probe/v1;v1b\x06proto3"
+	"\aDoProbe\x12\x1c.api.probe.v1.DoProbeRequest\x1a\x1a.api.probe.v1.DoProbeReply\"\x17\x82\xd3\xe4\x93\x02\x11:\x01*\"\f/probe/v1/doB)Z'kratos-probe-controller/api/probe/v1;v1b\x06proto3"
 
 var (
-	file_probe_v1_probe_proto_rawDescOnce sync.Once
-	file_probe_v1_probe_proto_rawDescData []byte
+	file_api_probe_v1_probe_proto_rawDescOnce sync.Once
+	file_api_probe_v1_probe_proto_rawDescData []byte
 )
 
-func file_probe_v1_probe_proto_rawDescGZIP() []byte {
-	file_probe_v1_probe_proto_rawDescOnce.Do(func() {
-		file_probe_v1_probe_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_probe_v1_probe_proto_rawDesc), len(file_probe_v1_probe_proto_rawDesc)))
+func file_api_probe_v1_probe_proto_rawDescGZIP() []byte {
+	file_api_probe_v1_probe_proto_rawDescOnce.Do(func() {
+		file_api_probe_v1_probe_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_api_probe_v1_probe_proto_rawDesc), len(file_api_probe_v1_probe_proto_rawDesc)))
 	})
-	return file_probe_v1_probe_proto_rawDescData
+	return file_api_probe_v1_probe_proto_rawDescData
 }
 
-var file_probe_v1_probe_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
-var file_probe_v1_probe_proto_goTypes = []any{
-	(*DoProbeRequest)(nil),        // 0: api.probe.v1.DoProbeRequest
-	(*DoProbeReply)(nil),          // 1: api.probe.v1.DoProbeReply
-	(*ProbeTrace)(nil),            // 2: api.probe.v1.ProbeTrace
-	nil,                           // 3: api.probe.v1.DoProbeRequest.HeadersEntry
-	(*durationpb.Duration)(nil),   // 4: google.protobuf.Duration
-	(*timestamppb.Timestamp)(nil), // 5: google.protobuf.Timestamp
+var file_api_probe_v1_probe_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
+var file_api_probe_v1_probe_proto_goTypes = []any{
+	(*DoProbeRequest)(nil),      // 0: api.probe.v1.DoProbeRequest
+	(*DoProbeReply)(nil),        // 1: api.probe.v1.DoProbeReply
+	(*HTTPExtra)(nil),           // 2: api.probe.v1.HTTPExtra
+	(*TCPExtra)(nil),            // 3: api.probe.v1.TCPExtra
+	(*PingExtra)(nil),           // 4: api.probe.v1.PingExtra
+	nil,                         // 5: api.probe.v1.DoProbeRequest.HeadersEntry
+	(*durationpb.Duration)(nil), // 6: google.protobuf.Duration
 }
-var file_probe_v1_probe_proto_depIdxs = []int32{
-	3, // 0: api.probe.v1.DoProbeRequest.headers:type_name -> api.probe.v1.DoProbeRequest.HeadersEntry
-	4, // 1: api.probe.v1.DoProbeRequest.timeout:type_name -> google.protobuf.Duration
-	5, // 2: api.probe.v1.DoProbeReply.timestamp:type_name -> google.protobuf.Timestamp
-	2, // 3: api.probe.v1.DoProbeReply.trace:type_name -> api.probe.v1.ProbeTrace
-	0, // 4: api.probe.v1.ProbeService.DoProbe:input_type -> api.probe.v1.DoProbeRequest
-	1, // 5: api.probe.v1.ProbeService.DoProbe:output_type -> api.probe.v1.DoProbeReply
-	5, // [5:6] is the sub-list for method output_type
-	4, // [4:5] is the sub-list for method input_type
-	4, // [4:4] is the sub-list for extension type_name
-	4, // [4:4] is the sub-list for extension extendee
-	0, // [0:4] is the sub-list for field type_name
+var file_api_probe_v1_probe_proto_depIdxs = []int32{
+	5, // 0: api.probe.v1.DoProbeRequest.headers:type_name -> api.probe.v1.DoProbeRequest.HeadersEntry
+	6, // 1: api.probe.v1.DoProbeRequest.timeout:type_name -> google.protobuf.Duration
+	2, // 2: api.probe.v1.DoProbeReply.http_extra:type_name -> api.probe.v1.HTTPExtra
+	3, // 3: api.probe.v1.DoProbeReply.tcp_extra:type_name -> api.probe.v1.TCPExtra
+	4, // 4: api.probe.v1.DoProbeReply.ping_extra:type_name -> api.probe.v1.PingExtra
+	0, // 5: api.probe.v1.ProbeService.DoProbe:input_type -> api.probe.v1.DoProbeRequest
+	1, // 6: api.probe.v1.ProbeService.DoProbe:output_type -> api.probe.v1.DoProbeReply
+	6, // [6:7] is the sub-list for method output_type
+	5, // [5:6] is the sub-list for method input_type
+	5, // [5:5] is the sub-list for extension type_name
+	5, // [5:5] is the sub-list for extension extendee
+	0, // [0:5] is the sub-list for field type_name
 }
 
-func init() { file_probe_v1_probe_proto_init() }
-func file_probe_v1_probe_proto_init() {
-	if File_probe_v1_probe_proto != nil {
+func init() { file_api_probe_v1_probe_proto_init() }
+func file_api_probe_v1_probe_proto_init() {
+	if File_api_probe_v1_probe_proto != nil {
 		return
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
-			RawDescriptor: unsafe.Slice(unsafe.StringData(file_probe_v1_probe_proto_rawDesc), len(file_probe_v1_probe_proto_rawDesc)),
+			RawDescriptor: unsafe.Slice(unsafe.StringData(file_api_probe_v1_probe_proto_rawDesc), len(file_api_probe_v1_probe_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   4,
+			NumMessages:   6,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
-		GoTypes:           file_probe_v1_probe_proto_goTypes,
-		DependencyIndexes: file_probe_v1_probe_proto_depIdxs,
-		MessageInfos:      file_probe_v1_probe_proto_msgTypes,
+		GoTypes:           file_api_probe_v1_probe_proto_goTypes,
+		DependencyIndexes: file_api_probe_v1_probe_proto_depIdxs,
+		MessageInfos:      file_api_probe_v1_probe_proto_msgTypes,
 	}.Build()
-	File_probe_v1_probe_proto = out.File
-	file_probe_v1_probe_proto_goTypes = nil
-	file_probe_v1_probe_proto_depIdxs = nil
+	File_api_probe_v1_probe_proto = out.File
+	file_api_probe_v1_probe_proto_goTypes = nil
+	file_api_probe_v1_probe_proto_depIdxs = nil
 }

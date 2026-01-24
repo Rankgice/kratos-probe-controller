@@ -2,7 +2,7 @@
 // versions:
 // - protoc-gen-go-grpc v1.6.0
 // - protoc             v6.33.4
-// source: probe/v1/probe.proto
+// source: api/probe/v1/probe.proto
 
 package v1
 
@@ -117,5 +117,5 @@ var ProbeService_ServiceDesc = grpc.ServiceDesc{
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
-	Metadata: "probe/v1/probe.proto",
+	Metadata: "api/probe/v1/probe.proto",
 }

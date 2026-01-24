@@ -3,10 +3,9 @@ syntax = "proto3";
 package api.probe.v1;
 
 import "google/protobuf/duration.proto";
-import "google/protobuf/timestamp.proto";
 import "google/api/annotations.proto";
 
-option go_package = "kratos-probe-agent/api/probe/v1;v1";
+option go_package = "kratos-probe-controller/api/probe/v1;v1";
 
 service ProbeService {
     rpc DoProbe (DoProbeRequest) returns (DoProbeReply) {
@@ -20,39 +19,52 @@ service ProbeService {
 message DoProbeRequest {
     int64 task_id = 1;
     string url = 2;
-    string method = 3; // GET, POST, TCP, ICMP
+    string method = 3; // GET, POST, TCP, ICMP, PING
     map<string, string> headers = 4;
     string body = 5;
     google.protobuf.Duration timeout = 6;
-    
-    // 验证规则
-    string keyword_to_check = 7; // 检查响应体是否包含此关键字
+    string keyword_to_check = 7;
 }
 
 message DoProbeReply {
     int64 task_id = 1;
-    int32 status_code = 2; // HTTP 状态码
-    int64 latency_ms = 3;  // 总耗时
-    string error_msg = 4;  // 错误信息 (包含阶段性错误，如 "DNS Error")
-    google.protobuf.Timestamp timestamp = 5;
-    string agent_id = 6;
+    string probe_type = 2;     // http, tcp, ping
+    bool success = 3;          // 是否成功
+    int64 latency_ms = 4;      // 总耗时
+    string error_type = 5;     // 错误类型枚举
+    string error_msg = 6;      // 错误信息
+    int64 timestamp = 7;       // 探测完成时间戳
+    string agent_id = 8;
 
-    // 高精度指标
-    ProbeTrace trace = 7;
+    // 三种探测类型的 Extra 数据（只会填充其中一个）
+    HTTPExtra http_extra = 10;
+    TCPExtra tcp_extra = 11;
+    PingExtra ping_extra = 12;
 }
 
-message ProbeTrace {
-    // HTTP 阶段耗时 (单位: ms)
-    int64 dns_lookup_ms = 1;      // DNS 解析耗时
-    int64 tcp_connection_ms = 2;  // TCP 建连耗时
-    int64 tls_handshake_ms = 3;   // TLS 握手耗时
-    int64 server_processing_ms = 4; // 首字节时间 (TTFB)
-    int64 content_transfer_ms = 5;  // 内容传输耗时
+// HTTP/HTTPS 探测结果扩展数据
+message HTTPExtra {
+    int32 status_code = 1;        // HTTP 状态码
+    int64 response_size = 2;      // 响应体大小
+    int64 dns_lookup_ms = 3;      // DNS 解析耗时
+    int64 tcp_connection_ms = 4;  // TCP 建连耗时
+    int64 tls_handshake_ms = 5;   // TLS 握手耗时
+    int64 ttfb_ms = 6;            // 首字节时间 (TTFB)
+    int32 ssl_days_remaining = 7; // SSL 证书剩余天数
+    bool keyword_matched = 8;     // 关键字是否匹配
+}
 
-    // 验证结果
-    bool keyword_matched = 6;     // 关键字是否匹配
-    int32 ssl_days_remaining = 7; // SSL 证书剩余天数 (-1 表示非 HTTPS 或 获取失败)
+// TCP 探测结果扩展数据
+message TCPExtra {
+    string remote_ip = 1;         // 远程 IP
+}
 
-    // ICMP/TCP 特有
-    float packet_loss_rate = 8;   // 丢包率 (0.0 - 1.0)
+// ICMP Ping 探测结果扩展数据
+message PingExtra {
+    int32 sent = 1;               // 发送包数
+    int32 received = 2;           // 接收包数
+    int32 packet_loss = 3;        // 丢包数
+    double rtt_avg_ms = 4;        // 平均 RTT
+    double rtt_min_ms = 5;        // 最小 RTT
+    double rtt_max_ms = 6;        // 最大 RTT
 }
