@@ -263,7 +263,7 @@ func (s *ManagerService) ExecuteProbeAndProcess(ctx context.Context, t *task.Tas
 	}
 
 	// 检查告警
-	s.alertUc.CheckAndAlert(ctx, t.ID, t.Name, result)
+	s.alertUc.CheckAndAlert(ctx, t.ID, t.Name, t.Url, result)
 }
 
 // StartScheduler 启动调度器（Service 层编排）

@@ -7,7 +7,8 @@
 package main
 
 import (
-	"kratos-probe-controller/internal/biz/alert"
+	"kratos-probe-controller/internal/alert"
+	alertBiz "kratos-probe-controller/internal/biz/alert"
 	"kratos-probe-controller/internal/biz/probe_history"
 	"kratos-probe-controller/internal/biz/task"
 	"kratos-probe-controller/internal/conf"
@@ -43,8 +44,23 @@ func wireApp(confServer *conf.Server, confData *conf.Data, logger log.Logger, r 
 	// Agent Repo (使用 registry 客户端实现 biz 接口)
 	agentRepo := data.NewAgentRepo(agentClient, logger)
 
+	// 创建告警通知器（从配置读取，这里使用默认配置）
+	webhookNotifier := alert.NewWebhookNotifier(alert.WebhookConfig{
+		URL:    "", // 由告警规则配置
+		Secret: "",
+	}, logger)
+	emailNotifier := alert.NewEmailNotifier(alert.EmailConfig{
+		// 由告警规则配置
+	}, logger)
+
+	// 创建通知管理器
+	notifierManager := alert.NewNotifierManager(logger, webhookNotifier, emailNotifier)
+
+	// 创建告警分发器
+	alertDispatcher := alert.NewDispatcher(100, notifierManager, logger)
+
 	// UseCases (不再相互依赖)
-	alertUsecase := alert.NewAlertUsecase(alertRepo, logger)
+	alertUsecase := alertBiz.NewAlertUsecase(alertRepo, alertDispatcher, logger)
 	historyUsecase := probe_history.NewProbeHistoryUsecase(probeHistoryRepo, logger)
 	taskUsecase := task.NewTaskUsecase(taskRepo, agentRepo, logger)
 
